@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix.settings
 
+import local.escale.theme.rounded
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,7 +45,7 @@ class VoiceInputSwitchActivity : ComponentActivity() {
             DataStoreCacheProvider {
                 UixThemeAuto {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Surface(Modifier.width(380.dp).height(240.dp).padding(8.dp), shape = RoundedCornerShape(16.dp)) {
+                        Surface(Modifier.width(380.dp).height(240.dp).padding(8.dp), shape = rounded(16.dp)) {
                             Column(Modifier.padding(8.dp)) {
                                 Text(stringResource(R.string.voice_input_settings_backend_system_confirm, label.value))
 

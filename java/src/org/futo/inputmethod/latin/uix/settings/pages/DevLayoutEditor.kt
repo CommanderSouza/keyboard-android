@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix.settings.pages
 
+import local.escale.theme.rounded
 import android.content.Context
 import android.util.Log
 import android.widget.Toast
@@ -7,7 +8,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -157,8 +157,8 @@ fun LayoutEditor(layout: CustomLayout, onSave: (CustomLayout) -> Unit, onDelete:
     val textFieldModifier = Modifier
         .fillMaxWidth()
         .padding(top = 4.dp, bottom = 12.dp)
-        .background(LocalKeyboardScheme.current.surfaceVariant, RoundedCornerShape(8.dp))
-        .border(1.dp, LocalKeyboardScheme.current.outlineVariant, RoundedCornerShape(8.dp))
+        .background(LocalKeyboardScheme.current.surfaceVariant, rounded(8.dp))
+        .border(1.dp, LocalKeyboardScheme.current.outlineVariant, rounded(8.dp))
         .padding(4.dp)
 
     val style = TextStyle.Default.copy(fontFamily = FontFamily.Monospace, color = LocalKeyboardScheme.current.onSurfaceVariant)

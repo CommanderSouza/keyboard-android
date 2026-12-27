@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix.resizing
 
+import local.escale.theme.rounded
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -84,7 +85,7 @@ data class DragDelta(
 
 
 @Composable
-fun BoxScope.ResizerRect(onDragged: (DragDelta) -> Boolean, showResetApply: Boolean, onApply: () -> Unit, onReset: () -> Unit, shape: RoundedCornerShape = RoundedCornerShape(4.dp)) {
+fun BoxScope.ResizerRect(onDragged: (DragDelta) -> Boolean, showResetApply: Boolean, onApply: () -> Unit, onReset: () -> Unit, shape: RoundedCornerShape = rounded(4.dp)) {
     val draggingState = remember { mutableStateOf<CurrentDraggingTarget?>(null) }
     val wasAccepted = remember { mutableStateOf(onDragged(DragDelta())) }
 

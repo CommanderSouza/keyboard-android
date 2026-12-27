@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix.actions.clipboard
 
+import local.escale.theme.rounded
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
@@ -27,7 +28,6 @@ import androidx.compose.foundation.layout.requiredHeightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
@@ -266,7 +266,7 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
         }
     }
 
-    val shape = RoundedCornerShape(8.dp)
+    val shape = rounded(8.dp)
 
     val color = if(clipboardEntry.pinned) {
         MaterialTheme.colorScheme.primaryContainer
@@ -289,7 +289,7 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
                     .requiredHeightIn(max = maxHeight)
                     .aspectRatio(bitmap.width.toFloat() / bitmap.height.toFloat())
                     .requiredHeightIn(max = maxHeight)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(rounded(8.dp))
                     .drawBehind {
                         val canvasWidth = size.width
                         val canvasHeight = size.height

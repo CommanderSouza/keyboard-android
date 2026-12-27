@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix.actions
 
+import local.escale.theme.rounded
 import android.view.KeyEvent
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -88,7 +88,7 @@ fun TogglableKey(
                 indication = LocalIndication.current,
                 onClick = { }
             ),
-        shape = RoundedCornerShape(8.dp),
+        shape = rounded(8.dp),
         color = if(toggled) { MaterialTheme.colorScheme.secondary } else { MaterialTheme.colorScheme.secondaryContainer }
     ) {
         contents(if(toggled) { MaterialTheme.colorScheme.onSecondary } else { MaterialTheme.colorScheme.onSecondaryContainer })
@@ -151,7 +151,7 @@ fun ActionKey(
                 repeatable = repeatable,
                 onTrigger = { onTrigger() }
             ),
-        shape = RoundedCornerShape(8.dp),
+        shape = rounded(8.dp),
         color = color
     ) {
         contents()

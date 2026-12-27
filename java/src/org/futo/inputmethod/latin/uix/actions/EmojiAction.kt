@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix.actions
 
+import local.escale.theme.rounded
 import android.content.Context
 import android.graphics.Typeface
 import android.view.LayoutInflater
@@ -30,7 +31,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
@@ -555,7 +555,7 @@ fun Emojis(
                 Box {
                     Surface(
                         color = LocalKeyboardScheme.current.keyboardPress,
-                        shape = RoundedCornerShape(8.dp)
+                        shape = rounded(8.dp)
                     ) {
                         Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             generateSkinToneVariants(popupInfo.emoji.untoned, emojiMap).map { toned ->
@@ -683,7 +683,7 @@ private fun EmojiCategoriesContainer(
                 onClick = { goToCategory(it) }, modifier = if (it == activeCategoryItem) {
                     Modifier.background(
                         MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
-                        shape = RoundedCornerShape(100)
+                        shape = rounded(50.dp)
                     )
                 } else {
                     Modifier
@@ -851,7 +851,7 @@ fun EmojiGrid(
                 .weight(1.0f)
                 .background(
                     LocalKeyboardScheme.current.keyboardContainer,
-                    RoundedCornerShape(9.dp)
+                    rounded(9.dp)
                 ),
             emojis = emojiList,
             onClick = onClick,
@@ -1218,7 +1218,7 @@ val EmojiAction = Action(
                     Surface(
                         color = LocalKeyboardScheme.current.keyboardContainer,
                         contentColor = LocalKeyboardScheme.current.onKeyboardContainer,
-                        shape = RoundedCornerShape(24.dp),
+                        shape = rounded(24.dp),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .padding(2.dp)

@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix
 
+import local.escale.theme.rounded
 import android.content.ClipDescription
 import android.content.Context
 import android.content.Intent
@@ -46,7 +47,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -903,7 +903,7 @@ class UixManager(private val latinIME: LatinIME) {
                         .matchParentSize()
                         .padding(8.dp)) {
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = rounded(16.dp),
                             color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.align(Alignment.Center)
                         ) {
@@ -1087,7 +1087,7 @@ class UixManager(private val latinIME: LatinIME) {
                     .align(Alignment.Center)
                     .background(
                         LocalKeyboardScheme.current.onSurfaceVariant,
-                        RoundedCornerShape(100)
+                        rounded(50.dp)
                     )
             )
         }
@@ -1101,7 +1101,7 @@ class UixManager(private val latinIME: LatinIME) {
         content: @Composable BoxScope.(actionBarGap: Dp) -> Unit
     ) = with(LocalDensity.current) {
         val offset = remember(size) { mutableStateOf(Offset(size.bottomOrigin.first.toFloat(), size.bottomOrigin.second.toFloat())) }
-        val shape = RoundedCornerShape(16.dp)
+        val shape = rounded(16.dp)
 
         OffsetPositioner(offset.value + Offset(0.0f, navBarHeight().toPx())) {
             KeyboardSurface(

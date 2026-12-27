@@ -1,5 +1,7 @@
 package org.futo.inputmethod.latin.uix.actions
 
+import local.escale.theme.EscaleTheme
+import local.escale.theme.rounded
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -65,7 +67,7 @@ fun ActionItem(action: Action, modifier: Modifier = Modifier, dragIcon: Boolean 
         modifier = modifier
             .fillMaxWidth()
             .height(92.dp),
-        shape = RoundedCornerShape(16.dp)
+        shape = rounded(16.dp)
     ) {
         CompositionLocalProvider(LocalContentColor provides LocalKeyboardScheme.current.onKeyboardContainer) {
             Box(
@@ -273,7 +275,7 @@ fun ActionEditor() {
             .fillMaxHeight(0.75f),
         color = LocalKeyboardScheme.current.keyboardSurface,
         contentColor = LocalKeyboardScheme.current.onSurface,
-        shape = RoundedCornerShape(32.dp, 32.dp, 0.dp, 0.dp)
+        shape = EscaleTheme.scaled(32.dp).let { RoundedCornerShape(topStart = it, topEnd = it) }
     ) {
         ActionsEditor {
             ScreenTitle(title = stringResource(R.string.action_editor_edit_actions))

@@ -1,5 +1,11 @@
 package org.futo.inputmethod.latin.uix
 
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import local.escale.theme.rounded
+import local.escale.theme.EscaleTheme
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import org.futo.inputmethod.latin.uix.theme.keyboardColors
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
@@ -35,7 +41,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ButtonDefaults
@@ -74,7 +79,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
@@ -128,13 +132,9 @@ import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
 import org.futo.inputmethod.latin.uix.theme.LocalCompatEmojiFamily
 import org.futo.inputmethod.latin.uix.theme.LocalCompatEmojiTypeface
-import org.futo.inputmethod.latin.uix.theme.ThemeOption
 import org.futo.inputmethod.latin.uix.theme.Typography
 import org.futo.inputmethod.latin.uix.theme.UixThemeWrapper
 import org.futo.inputmethod.latin.uix.theme.emojiNeedsCompat
-import org.futo.inputmethod.latin.uix.theme.presets.DefaultDarkScheme
-import org.futo.inputmethod.latin.uix.theme.presets.DynamicDarkTheme
-import org.futo.inputmethod.latin.uix.theme.presets.DynamicLightTheme
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -551,7 +551,7 @@ fun LazyItemScope.ActionItem(idx: Int, action: Action, onSelect: (Action) -> Uni
     val contentCol = LocalKeyboardScheme.current.onBackground
 
     Box(modifier = modifier
-        .clip(CircleShape)
+        .clip(rounded(28.dp))
         .combinedClickable(
             onLongClick = action.altPressImpl?.let { { onLongSelect(action) } },
             onClick = { onSelect(action) }), contentAlignment = Center) {
@@ -570,21 +570,13 @@ fun ActionItemSmall(action: Action, onSelect: (Action) -> Unit, onLongSelect: (A
     val bgCol = LocalKeyboardScheme.current.keyboardContainer
     val fgCol = LocalKeyboardScheme.current.onKeyboardContainer
 
-    val circleRadius = with(LocalDensity.current) {
-        16.dp.toPx()
-    }
-
     Box(modifier = Modifier
         .width(42.dp)
         .fillMaxHeight()
         .drawBehind {
-            drawCircle(
-                color = bgCol,
-                radius = circleRadius,
-                style = Fill
-            )
+            drawButton(bgCol, 16.dp)
         }
-        .clip(CircleShape)
+        .clip(rounded(28.dp))
         .combinedClickable(onLongClick = action.altPressImpl?.let { { onLongSelect(action) } }) {
             onSelect(
                 action
@@ -699,14 +691,18 @@ fun ActionItems(onSelect: (Action) -> Unit, onLongSelect: (Action) -> Unit) {
 }
 
 
+/** The filled background of a small round button, which gets corners as the launcher's roundness does. */
+private fun DrawScope.drawButton(color: Color, radius: Dp) = drawRoundRect(
+    color = color,
+    topLeft = center - Offset(radius.toPx(), radius.toPx()),
+    size = Size(radius.toPx() * 2f, radius.toPx() * 2f),
+    cornerRadius = CornerRadius(EscaleTheme.scaled(radius).toPx())
+)
+
 @Composable
 fun ExpandActionsButton(isActionsOpen: Boolean, onClick: () -> Unit) {
     val bgCol = LocalKeyboardScheme.current.keyboardContainer
     val fgCol = LocalKeyboardScheme.current.onKeyboardContainer
-
-    val circleRadius = with(LocalDensity.current) {
-        16.dp.toPx()
-    }
 
     IconButton(
         onClick = onClick,
@@ -721,11 +717,7 @@ fun ExpandActionsButton(isActionsOpen: Boolean, onClick: () -> Unit) {
             )
             .fillMaxHeight()
             .drawBehind {
-                drawCircle(
-                    color = bgCol,
-                    radius = circleRadius,
-                    style = Fill
-                )
+                drawButton(bgCol, 16.dp)
             },
 
         colors = IconButtonDefaults.iconButtonColors(contentColor = fgCol)
@@ -767,7 +759,7 @@ fun ImportantNoticeView(
                 .width(42.dp)
                 .fillMaxHeight()
                 .drawBehind {
-                    drawCircle(color = color, radius = size.width / 3.0f + 1.0f)
+                    drawButton(color, 15.dp)
                 },
 
             colors = IconButtonDefaults.iconButtonColors(contentColor = LocalKeyboardScheme.current.onPrimary)
@@ -983,7 +975,7 @@ private fun CloseActionWindowButton(onClose: () -> Unit) {
             .width(42.dp)
             .fillMaxHeight()
             .drawBehind {
-                drawCircle(color = color, radius = size.width / 3.0f + 1.0f)
+                drawButton(color, 15.dp)
             },
 
         colors = IconButtonDefaults.iconButtonColors(contentColor = LocalKeyboardScheme.current.onPrimary)
@@ -1600,8 +1592,8 @@ val exampleSuggestedWordsEmpty = SuggestedWords(
 
 @Composable
 @Preview
-fun PreviewActionBarWithSuggestions(colorScheme: ThemeOption = DefaultDarkScheme) {
-    UixThemeWrapper(colorScheme.obtainColors(LocalContext.current)) {
+fun PreviewActionBarWithSuggestions(dark: Boolean = true) {
+    UixThemeWrapper(keyboardColors(LocalContext.current, dark)) {
         ActionBar(
             words = exampleSuggestedWords,
             suggestionStripListener = ExampleListener(),
@@ -1616,8 +1608,8 @@ fun PreviewActionBarWithSuggestions(colorScheme: ThemeOption = DefaultDarkScheme
 
 @Composable
 @Preview
-fun PreviewActionBarWithExpandableCandidatesExtraSpace(colorScheme: ThemeOption = DefaultDarkScheme) {
-    UixThemeWrapper(colorScheme.obtainColors(LocalContext.current)) {
+fun PreviewActionBarWithExpandableCandidatesExtraSpace(dark: Boolean = true) {
+    UixThemeWrapper(keyboardColors(LocalContext.current, dark)) {
         Box(Modifier.fillMaxWidth().height(250.dp)) {
             ActionBarWithExpandableCandidates(
                 words = japaneseSuggestedWords,
@@ -1633,8 +1625,8 @@ fun PreviewActionBarWithExpandableCandidatesExtraSpace(colorScheme: ThemeOption 
 
 @Composable
 @Preview
-fun PreviewActionBarWithExpandableCandidatesNoExtraSpace(colorScheme: ThemeOption = DefaultDarkScheme) {
-    UixThemeWrapper(colorScheme.obtainColors(LocalContext.current)) {
+fun PreviewActionBarWithExpandableCandidatesNoExtraSpace(dark: Boolean = true) {
+    UixThemeWrapper(keyboardColors(LocalContext.current, dark)) {
         Box(Modifier.fillMaxWidth().height(250.dp)) {
             ActionBarWithExpandableCandidates(
                 words = japaneseSuggestedWords,
@@ -1650,8 +1642,8 @@ fun PreviewActionBarWithExpandableCandidatesNoExtraSpace(colorScheme: ThemeOptio
 
 @Composable
 @Preview
-fun PreviewActionBarWithQuickClip(colorScheme: ThemeOption = DefaultDarkScheme) {
-    UixThemeWrapper(colorScheme.obtainColors(LocalContext.current)) {
+fun PreviewActionBarWithQuickClip(dark: Boolean = true) {
+    UixThemeWrapper(keyboardColors(LocalContext.current, dark)) {
         ActionBar(
             words = exampleSuggestedWords,
             suggestionStripListener = ExampleListener(),
@@ -1677,8 +1669,8 @@ fun PreviewActionBarWithQuickClip(colorScheme: ThemeOption = DefaultDarkScheme) 
 
 @Composable
 @Preview
-fun PreviewActionBarWithNotice(colorScheme: ThemeOption = DefaultDarkScheme) {
-    UixThemeWrapper(colorScheme.obtainColors(LocalContext.current)) {
+fun PreviewActionBarWithNotice(dark: Boolean = true) {
+    UixThemeWrapper(keyboardColors(LocalContext.current, dark)) {
         ActionBar(
             words = exampleSuggestedWords,
             suggestionStripListener = ExampleListener(),
@@ -1702,8 +1694,8 @@ fun PreviewActionBarWithNotice(colorScheme: ThemeOption = DefaultDarkScheme) {
 
 @Composable
 @Preview
-fun PreviewActionBarWithEmptySuggestions(colorScheme: ThemeOption = DefaultDarkScheme) {
-    UixThemeWrapper(colorScheme.obtainColors(LocalContext.current)) {
+fun PreviewActionBarWithEmptySuggestions(dark: Boolean = true) {
+    UixThemeWrapper(keyboardColors(LocalContext.current, dark)) {
         ActionBar(
             words = exampleSuggestedWordsEmpty,
             suggestionStripListener = ExampleListener(),
@@ -1718,8 +1710,8 @@ fun PreviewActionBarWithEmptySuggestions(colorScheme: ThemeOption = DefaultDarkS
 
 @Composable
 @Preview
-fun PreviewActionBarLoading(colorScheme: ThemeOption = DefaultDarkScheme) {
-    UixThemeWrapper(colorScheme.obtainColors(LocalContext.current)) {
+fun PreviewActionBarLoading(dark: Boolean = true) {
+    UixThemeWrapper(keyboardColors(LocalContext.current, dark)) {
         ActionBar(
             words = exampleSuggestedWordsEmpty,
             suggestionStripListener = ExampleListener(),
@@ -1735,8 +1727,8 @@ fun PreviewActionBarLoading(colorScheme: ThemeOption = DefaultDarkScheme) {
 
 @Composable
 @Preview
-fun PreviewExpandedActionBar(colorScheme: ThemeOption = DefaultDarkScheme) {
-    UixThemeWrapper(colorScheme.obtainColors(LocalContext.current)) {
+fun PreviewExpandedActionBar(dark: Boolean = true) {
+    UixThemeWrapper(keyboardColors(LocalContext.current, dark)) {
         ActionBar(
             words = exampleSuggestedWordsEmpty,
             suggestionStripListener = ExampleListener(),
@@ -1751,7 +1743,7 @@ fun PreviewExpandedActionBar(colorScheme: ThemeOption = DefaultDarkScheme) {
 
 @Composable
 @Preview
-fun PreviewCollapsibleBar(colorScheme: ThemeOption = DefaultDarkScheme) {
+fun PreviewCollapsibleBar(dark: Boolean = true) {
     CollapsibleSuggestionsBar(
         onCollapse = { },
         onClose = { },
@@ -1767,21 +1759,21 @@ fun PreviewCollapsibleBar(colorScheme: ThemeOption = DefaultDarkScheme) {
 @Composable
 @Preview
 fun PreviewActionBarWithSuggestionsDynamicLight() {
-    PreviewActionBarWithSuggestions(DynamicLightTheme)
+    PreviewActionBarWithSuggestions(dark = false)
 }
 
 @RequiresApi(Build.VERSION_CODES.S)
 @Composable
 @Preview
 fun PreviewActionBarWithEmptySuggestionsDynamicLight() {
-    PreviewActionBarWithEmptySuggestions(DynamicLightTheme)
+    PreviewActionBarWithEmptySuggestions(dark = false)
 }
 
 @RequiresApi(Build.VERSION_CODES.S)
 @Composable
 @Preview
 fun PreviewActionBarLoadingDynamicLight() {
-    PreviewActionBarLoading(DynamicLightTheme)
+    PreviewActionBarLoading(dark = false)
 }
 
 
@@ -1789,33 +1781,33 @@ fun PreviewActionBarLoadingDynamicLight() {
 @Composable
 @Preview
 fun PreviewExpandedActionBarDynamicLight() {
-    PreviewExpandedActionBar(DynamicLightTheme)
+    PreviewExpandedActionBar(dark = false)
 }
 
 @RequiresApi(Build.VERSION_CODES.S)
 @Composable
 @Preview
 fun PreviewActionBarWithSuggestionsDynamicDark() {
-    PreviewActionBarWithSuggestions(DynamicDarkTheme)
+    PreviewActionBarWithSuggestions(dark = true)
 }
 
 @RequiresApi(Build.VERSION_CODES.S)
 @Composable
 @Preview
 fun PreviewActionBarWithEmptySuggestionsDynamicDark() {
-    PreviewActionBarWithEmptySuggestions(DynamicDarkTheme)
+    PreviewActionBarWithEmptySuggestions(dark = true)
 }
 
 @RequiresApi(Build.VERSION_CODES.S)
 @Composable
 @Preview
 fun PreviewActionBarLoadingDynamicDark() {
-    PreviewActionBarLoading(DynamicDarkTheme)
+    PreviewActionBarLoading(dark = true)
 }
 
 @RequiresApi(Build.VERSION_CODES.S)
 @Composable
 @Preview
 fun PreviewExpandedActionBarDynamicDark() {
-    PreviewExpandedActionBar(DynamicDarkTheme)
+    PreviewExpandedActionBar(dark = true)
 }

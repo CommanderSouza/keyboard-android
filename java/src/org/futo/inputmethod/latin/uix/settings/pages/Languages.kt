@@ -1,5 +1,7 @@
 package org.futo.inputmethod.latin.uix.settings.pages
 
+import local.escale.theme.rounded
+import org.futo.inputmethod.latin.uix.theme.keyboardColors
 import android.view.inputmethod.InputMethodSubtype
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material3.AlertDialog
@@ -70,7 +71,6 @@ import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
 import org.futo.inputmethod.latin.uix.settings.userSettingNavigationItem
 import org.futo.inputmethod.latin.uix.theme.Typography
 import org.futo.inputmethod.latin.uix.theme.UixThemeWrapper
-import org.futo.inputmethod.latin.uix.theme.presets.DynamicDarkTheme
 import org.futo.inputmethod.latin.uix.urlEncode
 import org.futo.inputmethod.latin.utils.Dictionaries
 import org.futo.inputmethod.latin.utils.SubtypeLocaleUtils
@@ -225,12 +225,12 @@ fun LanguageSurface(
                 .widthIn(296.dp, 400.dp)
                 .background(
                     color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = RoundedCornerShape(16.dp)
+                    shape = rounded(16.dp)
                 )
                 .border(
                     1.dp,
                     color = MaterialTheme.colorScheme.outlineVariant,
-                    shape = RoundedCornerShape(16.dp)
+                    shape = rounded(16.dp)
                 )
                 .padding(top = 14.dp, bottom = 12.dp)
         ) {
@@ -334,7 +334,7 @@ fun LanguageSurface(
 @Preview
 @Composable
 fun LanguageSurfacePreview() {
-    UixThemeWrapper(colorScheme = DynamicDarkTheme.obtainColors(LocalContext.current)) {
+    UixThemeWrapper(colorScheme = keyboardColors(LocalContext.current, dark = true)) {
         LanguageSurface(
             item = LanguageItem(
                 languageName = "Language Name",

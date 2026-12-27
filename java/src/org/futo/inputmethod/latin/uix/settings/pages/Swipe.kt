@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix.settings.pages
 
+import local.escale.theme.rounded
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -93,9 +93,9 @@ private fun RowScope.PreviewSuggestionItem(word: String, isAutocorrect: Boolean)
 @Composable
 private fun PreviewSuggestions(word1: String, word2: String, word3: String, isAlt: Boolean) {
     Row(Modifier.fillMaxWidth().background(
-        LocalKeyboardScheme.current.keyboardSurfaceDim, RoundedCornerShape(4.dp)
+        LocalKeyboardScheme.current.keyboardSurfaceDim, rounded(4.dp)
     ).border(
-        Dp.Hairline, LocalKeyboardScheme.current.outline.copy(alpha=0.3f), RoundedCornerShape(4.dp)
+        Dp.Hairline, LocalKeyboardScheme.current.outline.copy(alpha=0.3f), rounded(4.dp)
     ).padding(4.dp))  {
         PreviewSuggestionItem(word1, false)
         SuggestionSeparator()

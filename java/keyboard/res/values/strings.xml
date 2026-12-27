@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="english_ime_name">Keyboard</string>
+    <string name="spell_checker_service_name">Keyboard spell checker</string>
+    <string name="english_ime_settings">Keyboard</string>
+    <string name="android_spell_checker_settings">Spell checker settings</string>
+    <string name="setup_active_input_method">Please select Keyboard as your active input method.</string>
+    <string name="modified_notice">A modified version of FUTO Keyboard, not made or supported by FUTO: it takes its colors and corners from Escale. Swipe typing is powered by FUTO Swipe.</string>
+</resources>

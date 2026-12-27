@@ -143,6 +143,12 @@
         </activity>
 
         <!-- Broadcast receivers -->
+        <receiver android:name="local.escale.theme.EscaleThemeReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="local.escale.THEME_CHANGED"/>
+            </intent-filter>
+        </receiver>
+
         <receiver android:name="SystemBroadcastReceiver"
              android:exported="true">
             <intent-filter>
@@ -222,6 +228,8 @@
 
     <!-- To query enabled input methods for voice IME detection -->
     <queries>
+        <package android:name="local.escale.android"/>
+        <package android:name="local.escale.android.debug"/>
         <intent>
             <action android:name="android.view.InputMethod" />
         </intent>

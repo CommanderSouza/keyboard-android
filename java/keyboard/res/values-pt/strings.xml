@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="english_ime_name">Teclado</string>
+    <string name="spell_checker_service_name">Corretor ortográfico do Teclado</string>
+    <string name="english_ime_settings">Teclado</string>
+    <string name="android_spell_checker_settings">Configurações do corretor ortográfico</string>
+    <string name="modified_notice">Uma versão modificada do FUTO Keyboard, não feita nem mantida pela FUTO: usa as cores e os cantos do Escale. A digitação por deslize usa a tecnologia FUTO Swipe.</string>
+    <string name="setup_active_input_method">Selecione Teclado como seu método de entrada ativo.</string>
+</resources>

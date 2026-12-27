@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix
 
+import local.escale.theme.rounded
 import android.content.Context
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -35,7 +36,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -362,7 +362,7 @@ fun SettingsTextEdit(
     Surface(
         color = if(error) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
         border = BorderStroke(1.dp, if(error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline),
-        shape = RoundedCornerShape(8.dp),
+        shape = rounded(8.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -393,7 +393,7 @@ fun ActionHeaderSearch(searchText: MutableState<String>, modifier: Modifier = Mo
     Surface(
         color = LocalKeyboardScheme.current.keyboardContainer,
         contentColor = LocalKeyboardScheme.current.onKeyboardContainer,
-        shape = RoundedCornerShape(24.dp),
+        shape = rounded(24.dp),
         modifier = modifier
             .minimumInteractiveComponentSize()
             .padding(2.dp)

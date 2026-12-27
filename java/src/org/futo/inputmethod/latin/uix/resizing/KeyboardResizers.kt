@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix.resizing
 
+import local.escale.theme.rounded
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.absolutePadding
@@ -436,7 +437,7 @@ class KeyboardResizers(val latinIME: LatinIME) {
 
 
     @Composable
-    fun Resizer(boxScope: BoxScope, size: ComputedKeyboardSize, shape: RoundedCornerShape = RoundedCornerShape(4.dp)): Unit = with(boxScope) {
+    fun Resizer(boxScope: BoxScope, size: ComputedKeyboardSize, shape: RoundedCornerShape = rounded(4.dp)): Unit = with(boxScope) {
         if (!resizing.value) return
 
         val modifier = Modifier.matchParentSize().let { mod ->

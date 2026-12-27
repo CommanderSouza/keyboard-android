@@ -40,7 +40,6 @@ import okio.source
 import org.futo.inputmethod.latin.ActiveSubtype
 import org.futo.inputmethod.latin.Subtypes
 import org.futo.inputmethod.latin.SubtypesSetting
-import org.futo.inputmethod.latin.uix.theme.presets.ClassicMaterialDark
 import org.futo.inputmethod.v2keyboard.LayoutManager
 import java.io.File
 
@@ -49,7 +48,6 @@ private object DefaultDataStore : DataStore<Preferences> {
     private var activePreferences = preferencesOf(
         ActiveSubtype.key to "en_US:",
         SubtypesSetting.key to setOf("en_US:"),
-        THEME_KEY.key to ClassicMaterialDark.key,
         KeyHintsSetting.key to true
     )
 
@@ -363,11 +361,6 @@ fun <T> LifecycleOwner.deferSetSetting(context: Context, key: SettingsKey<T>, va
     return deferSetSetting(context, key.key, value)
 }
 
-
-val THEME_KEY = SettingsKey(
-    key = stringPreferencesKey("activeThemeOption"),
-    default = ""
-)
 
 val USE_SYSTEM_VOICE_INPUT = SettingsKey(
     key = booleanPreferencesKey("useSystemVoiceInput"),

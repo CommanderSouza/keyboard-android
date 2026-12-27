@@ -46,7 +46,6 @@ import org.futo.inputmethod.latin.uix.settings.userSettingDecorationOnly
 import org.futo.inputmethod.latin.uix.settings.userSettingNavigationItem
 import org.futo.inputmethod.latin.uix.theme.Typography
 import org.futo.inputmethod.updates.ConditionalMigrateUpdateNotice
-import org.futo.inputmethod.updates.openManualUpdateCheck
 
 val HomeScreenLite = UserSettingsMenu(
     title = R.string.settings_home_title,
@@ -68,12 +67,6 @@ val HomeScreenLite = UserSettingsMenu(
             }
 
         },
-
-        userSettingNavigationItem(
-            title = R.string.settings_check_for_updates_manually,
-            style = NavigationItemStyle.Misc,
-            navigate = { nav -> nav.context.openManualUpdateCheck() }
-        ),
 
         userSettingNavigationItem(
             title = R.string.language_settings_title,
@@ -127,13 +120,6 @@ val HomeScreenLite = UserSettingsMenu(
             style = NavigationItemStyle.HomeSecondary,
             navigateTo = "actions",
             icon = R.drawable.smile
-        ),
-
-        userSettingNavigationItem(
-            title = R.string.theme_settings_title,
-            style = NavigationItemStyle.HomeTertiary,
-            navigateTo = "themes",
-            icon = R.drawable.themes
         ),
 
         //if(!isPaid) {
@@ -196,7 +182,7 @@ fun HomeScreen(navController: NavHostController = rememberNavController()) {
         ) {
             Spacer(modifier = Modifier.height(24.dp))
             Row(Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.english_ime_settings), style = Typography.Heading.Medium, modifier = Modifier
+                Text(stringResource(R.string.english_ime_settings), style = MaterialTheme.typography.titleLarge, modifier = Modifier
                     .align(CenterVertically)
                     .weight(1.0f))
 
@@ -233,6 +219,13 @@ fun HomeScreen(navController: NavHostController = rememberNavController()) {
                 "v${BuildConfig.VERSION_NAME}",
                 style = Typography.Small,
                 modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center
+            )
+            Text(
+                stringResource(R.string.modified_notice),
+                style = Typography.SmallMl,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(24.dp, 8.dp),
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(32.dp))

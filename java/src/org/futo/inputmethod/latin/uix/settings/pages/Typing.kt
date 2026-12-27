@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix.settings.pages
 
+import org.futo.inputmethod.latin.uix.KeyBordersSetting
 import android.content.Context
 import android.media.AudioManager
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -898,6 +899,10 @@ val TypingSettingsMenu = UserSettingsMenu(
             title = R.string.typing_settings_revert_correction_on_backspace,
             key = Settings.PREF_BACKSPACE_UNDO_AUTOCORRECT,
             default = {true}
+        ),
+        userSettingToggleDataStore(
+            title = R.string.theme_settings_key_borders,
+            setting = KeyBordersSetting
         ),
         userSettingToggleSharedPrefs(
             title = R.string.popup_on_keypress,

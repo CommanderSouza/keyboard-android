@@ -145,7 +145,7 @@ fun ConditionalUpdate(navController: NavHostController = rememberNavController()
 
 val dismissedMigrateUpdateNotice = SettingsKey(
     key = booleanPreferencesKey("dismissedMigrateFdroidObtainiumNotice"),
-    default = BuildConfig.IS_PLAYSTORE_BUILD
+    default = !BuildConfig.UPDATE_CHECKING
 )
 
 @Composable

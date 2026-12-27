@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin
 
+import local.escale.theme.rounded
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -443,7 +443,7 @@ fun LanguageSwitcherDialog(
         }
     }
 
-    Surface(shape = RoundedCornerShape(48.dp), color = MaterialTheme.colorScheme.background) {
+    Surface(shape = rounded(48.dp), color = MaterialTheme.colorScheme.background) {
         Column {
             Spacer(modifier = Modifier.height(16.dp))
             Text(

@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix.settings
 
+import local.escale.theme.rounded
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -30,7 +31,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.KeyboardActions
@@ -125,9 +125,18 @@ fun ScreenTitle(title: String, showBack: Boolean = false, navController: NavHost
             Icon(Icons.Default.ArrowBack, contentDescription = null, modifier = Modifier.align(CenterVertically))
             Spacer(modifier = Modifier.width(18.dp))
         }
-        Text(title, style = Typography.Heading.Medium, modifier = Modifier
-            .align(CenterVertically)
-            .padding(0.dp, 16.dp))
+        if(showBack) {
+            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier
+                .align(CenterVertically)
+                .padding(0.dp, 16.dp))
+        } else {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.padding(start = 12.dp, top = 16.dp, bottom = 8.dp)
+            )
+        }
     }
 }
 
@@ -150,7 +159,7 @@ fun Tip(text: String = "This is an example tip") {
     Surface(
         color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp), shape = RoundedCornerShape(4.dp)
+            .padding(8.dp), shape = rounded(4.dp)
     ) {
         Text(
             text,
@@ -167,7 +176,7 @@ fun WarningTip(text: String = "This is an example tip") {
     Surface(
         color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp), shape = RoundedCornerShape(4.dp)
+            .padding(8.dp), shape = rounded(4.dp)
     ) {
 
         Text(
@@ -230,10 +239,19 @@ fun SettingItem(
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
+    // On a coloured surface the row keeps that colour; anywhere else it is a card, as in Escale's settings.
+    val card = if(textColor == MaterialTheme.colorScheme.onSurface) {
+        Modifier
+            .padding(horizontal = 12.dp, vertical = 1.dp)
+            .clip(MaterialTheme.shapes.small)
+            .background(MaterialTheme.colorScheme.surfaceBright)
+    } else Modifier
+
     Row(
         modifier = modifier
+            .then(card)
             .fillMaxWidth()
-            .defaultMinSize(0.dp, if(compact) { 48.dp } else { 68.dp })
+            .defaultMinSize(0.dp, if(compact) { 48.dp } else { 64.dp })
             .let {
                 if(onClick != null && onSubmenuNavigate == null) {
                     it.clickable(enabled = !disabled, onClick = {
@@ -286,7 +304,7 @@ fun SettingItem(
                 SpacedColumn(4.dp) {
                     Text(
                         title,
-                        style = Typography.Heading.RegularMl,
+                        style = MaterialTheme.typography.titleMedium,
                         color = textColor,
                         modifier = Modifier.heightIn(min = 24.dp)
                     )
@@ -294,7 +312,7 @@ fun SettingItem(
                     if (subtitle != null) {
                         Text(
                             subtitle,
-                            style = Typography.SmallMl,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = subTextColor
                         )
                     } else if (subcontent != null) {
@@ -677,21 +695,10 @@ fun NavigationItem(title: String, style: NavigationItemStyle, navigate: () -> Un
         compact = compact,
         icon = {
             icon?.let {
-                val circleColor = when(style) {
-                    NavigationItemStyle.HomePrimary -> MaterialTheme.colorScheme.primaryContainer
-                    NavigationItemStyle.HomeSecondary -> MaterialTheme.colorScheme.secondaryContainer
-                    NavigationItemStyle.HomeTertiary -> MaterialTheme.colorScheme.tertiaryContainer
-
-                    NavigationItemStyle.MiscNoArrow,
-                    NavigationItemStyle.Misc,
-                    NavigationItemStyle.ExternalLink,
-                    NavigationItemStyle.Mail -> Color.Transparent
-                }
-
                 val iconColor = when(style) {
-                    NavigationItemStyle.HomePrimary -> MaterialTheme.colorScheme.onPrimaryContainer
-                    NavigationItemStyle.HomeSecondary -> MaterialTheme.colorScheme.onSecondaryContainer
-                    NavigationItemStyle.HomeTertiary -> MaterialTheme.colorScheme.onTertiaryContainer
+                    NavigationItemStyle.HomePrimary,
+                    NavigationItemStyle.HomeSecondary,
+                    NavigationItemStyle.HomeTertiary -> MaterialTheme.colorScheme.primary
 
                     NavigationItemStyle.MiscNoArrow,
                     NavigationItemStyle.Mail,
@@ -700,7 +707,6 @@ fun NavigationItem(title: String, style: NavigationItemStyle, navigate: () -> Un
                 }
 
                 Canvas(modifier = Modifier.size(48.dp)) {
-                    drawCircle(circleColor, this.size.maxDimension / 2.4f)
                     translate(
                         left = this.size.width / 2.0f - icon.intrinsicSize.width / 2.0f,
                         top = this.size.height / 2.0f - icon.intrinsicSize.height / 2.0f
@@ -850,7 +856,7 @@ fun CollapsibleSection(title: String, modifier: Modifier = Modifier, section: @C
 }
 
 
-private val DropDownShape = RoundedCornerShape(12.dp)
+private val DropDownShape get() = rounded(12.dp)
 @Composable
 fun<T> DropDownPicker(
     options: List<T>,
@@ -997,7 +1003,7 @@ fun PrimarySettingToggleDataStoreItem(
 
     Box(Modifier.padding(24.dp)) {
         Surface(
-            shape = RoundedCornerShape(48.dp),
+            shape = rounded(48.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.clearAndSetSemantics {
                 this.text = AnnotatedString(title)

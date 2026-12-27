@@ -1,5 +1,7 @@
 package org.futo.inputmethod.latin.uix.settings.pages
 
+import local.escale.theme.rounded
+import org.futo.inputmethod.latin.uix.theme.keyboardColors
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -18,7 +20,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -81,7 +82,6 @@ import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
 import org.futo.inputmethod.latin.uix.theme.Typography
 import org.futo.inputmethod.latin.uix.theme.UixThemeWrapper
-import org.futo.inputmethod.latin.uix.theme.presets.DynamicDarkTheme
 import org.futo.inputmethod.updates.dismissedMigrateUpdateNotice
 import org.futo.inputmethod.updates.openURI
 import kotlin.math.absoluteValue
@@ -397,7 +397,7 @@ fun PaymentSurface(isPrimary: Boolean, onClick: (() -> Unit)? = null, content: @
         Surface(
             color = containerColor,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            shape = RoundedCornerShape(16.dp),
+            shape = rounded(16.dp),
             modifier = Modifier
                 .let {
                     if (onClick != null) {
@@ -622,7 +622,7 @@ fun PaymentScreen(
 @Preview(heightDp = 2048)
 private fun PaymentScreenDark() {
     val context = LocalContext.current
-    UixThemeWrapper(colorScheme = DynamicDarkTheme.obtainColors(context)) {
+    UixThemeWrapper(colorScheme = keyboardColors(context, dark = true)) {
         Surface(color = MaterialTheme.colorScheme.background) {
             PaymentScreen()
         }

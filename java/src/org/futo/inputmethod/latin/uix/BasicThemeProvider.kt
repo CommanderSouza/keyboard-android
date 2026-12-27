@@ -423,13 +423,8 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
         val roundness = advanced.keyRoundness
         val keyCornerRadius = 9.dp * roundness
 
-        val spaceCornerRadius = if(keyBorders) {
-            keyCornerRadius
-        } else {
-            48.dp * roundness
-        }
-
-        val actionKeyRadius = 128.dp * roundness
+        val spaceCornerRadius = keyCornerRadius
+        val actionKeyRadius = keyCornerRadius
 
         keyStyles = mapOf(
             KeyVisualStyle.Action to if(expertMode) {

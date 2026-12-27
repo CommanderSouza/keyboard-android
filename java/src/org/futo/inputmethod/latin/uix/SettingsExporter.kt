@@ -46,7 +46,6 @@ import org.futo.inputmethod.latin.uix.actions.clipboard.clipboardDir
 import org.futo.inputmethod.latin.uix.actions.clipboard.clipboardFile
 import org.futo.inputmethod.latin.uix.settings.ScreenTitle
 import org.futo.inputmethod.latin.uix.settings.ScrollableList
-import org.futo.inputmethod.latin.uix.theme.ZipThemes
 import org.futo.inputmethod.latin.xlm.ModelPaths
 import org.json.JSONArray
 import org.json.JSONObject
@@ -297,12 +296,6 @@ object SettingsExporter {
             zipOut.closeEntry()
         }
 
-        // Collect themes
-        ZipThemes.customThemesDir(context).listFiles()?.forEach { themeFile ->
-            zipOut.putNextEntry(ZipEntry("themes/${themeFile.name}"))
-            themeFile.inputStream().use { it.copyTo(zipOut) }
-            zipOut.closeEntry()
-        }
     }
 
     private fun String.splitSlash(): String = split("/", limit = 2)[1]
@@ -317,7 +310,6 @@ object SettingsExporter {
         val clipboardFile = context.clipboardFile
         val transformersDir = ModelPaths.getModelDirectory(context)
         val extFilesDir = context.getExternalFilesDir(null)!!
-        val themesDir = ZipThemes.customThemesDir(context)
         if (destructive) {
             // delete old clipboard
             if (clipboardFile.exists()) {
@@ -344,9 +336,6 @@ object SettingsExporter {
             context.clipboardDir.deleteRecursively()
             ChineseIME.getRimeDir(context).deleteRecursively()
             mozcUserProfileDir(context).deleteRecursively()
-
-            // delete all themes
-            ZipThemes.customThemesDir(context).listFiles()?.forEach { it.delete() }
         }
         while (entry != null) {
             when {
@@ -441,11 +430,7 @@ object SettingsExporter {
                 }
 
                 entry.name.startsWith("themes/") -> {
-                    themesDir.mkdirs()
-
-                    File(themesDir, entry.name.splitSlash()).outputStream().use {
-                        zipIn.copyTo(it)
-                    }
+                    // FUTO Keyboard's own themes: this one always looks like Escale.
                 }
 
                 else -> {

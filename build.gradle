@@ -6,42 +6,6 @@ plugins {
     id 'com.android.library' version '9.5.3' apply false
 }
 
-def getVersionCode = { ->
-    def envCode = System.getenv('VERSION_CODE')
-    if (envCode?.trim()) {
-        try {
-            return Integer.parseInt(envCode.trim())
-        } catch (NumberFormatException ignored) {
-            project.logger.warn("VERSION_CODE='$envCode' is not a valid integer – falling back to git rev-list.")
-        }
-    } else {
-        project.logger.warn("VERSION_CODE env variable not set – falling back to git rev-list.")
-    }
-
-    try {
-        return Integer.parseInt(['git', 'rev-list', '--first-parent', '--count', 'master'].execute().text.trim())
-    } catch (ex) {
-        project.logger.lifecycle("Failed to get rev-list count from git! " + ex)
-        return -2
-    }
-}
-
-def getVersionName = { ->
-    def envName = System.getenv('VERSION_NAME')
-    if (envName?.trim()) {
-        return envName.trim()
-    } else {
-        project.logger.warn("VERSION_NAME env variable not set – falling back to git describe.")
-    }
-
-    try {
-        return ['git', 'describe', '--tags'].execute().text.trim()
-    } catch (ex) {
-        project.logger.lifecycle("Failed to get version name tag from git! " + ex)
-        return "0.0.0"
-    }
-}
-
 def getBranch = { ->
     def envName = System.getenv('BRANCH_NAME')
     if (envName?.trim()) {
@@ -68,6 +32,8 @@ final def translationsWithoutEngValues = { final String path ->
     tasks.register("prepareResFilter${taskNameSuffix}", Copy) {
         from(sourceDir) {
             include 'values-*/**'
+            // This fork has a name of its own, in java/keyboard/res.
+            exclude '**/strings-appname.xml'
 
             filter { String line ->
                 def matcher = line =~ /<string name="([^"]+)"[^>]*>(.+)<\/string>/
@@ -178,12 +144,13 @@ android {
     useLibrary 'android.test.mock'
 
     defaultConfig {
-        minSdk 24
+        // 31 for the device's own colours, which Escale's palette falls back to.
+        minSdk 31
         targetSdk 37
-        versionName getVersionName()
-        versionCode getVersionCode()
+        versionName '0.1.0'
+        versionCode 1
 
-        applicationId 'org.futo.inputmethod.latin'
+        applicationId 'local.keyboard.android'
         testApplicationId 'org.futo.inputmethod.latin.tests'
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = false
@@ -201,21 +168,20 @@ android {
         }
     }
 
-    final def keystorePropertiesFile = rootProject.file("keystore.properties")
-    def releaseSigning = signingConfigs.debug
-    if (keystorePropertiesFile.exists()) {
-        final def keystoreProperties = new Properties()
-        keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+    // The release key lives outside the repo and the cloud: ~/.secrets/keyboard-android.jks, its
+    // password in keyboard-android.pass. Without them, release builds come out unsigned.
+    final def secrets = new File(System.getProperty("user.home"), ".secrets")
+    final def releaseKey = new File(secrets, "keyboard-android.jks")
+    final def releasePassword = new File(secrets, "keyboard-android.pass")
+    def releaseSigning = null
+    if (releaseKey.exists() && releasePassword.exists()) {
         releaseSigning = signingConfigs.create("release") {
-            keyAlias keystoreProperties['keyAlias']
-            keyPassword keystoreProperties['keyPassword']
-            storeFile rootProject.file(keystoreProperties['storeFile'])
-            storePassword keystoreProperties['storePassword']
+            storeFile releaseKey
+            storePassword releasePassword.text.trim()
+            keyAlias "keyboard"
+            keyPassword releasePassword.text.trim()
         }
-    } else {
-        project.logger.lifecycle('keystore.properties not found, APK may not be signed')
     }
-
 
     final def crashReportPropertiesFile = rootProject.file("crashreporting.properties")
     final def crashReportProperties = new Properties()
@@ -228,6 +194,8 @@ android {
 
     buildTypes {
         debug {
+            // Installs beside the release, never over it.
+            applicationIdSuffix ".debug"
             minifyEnabled false
             shrinkResources false
             signingConfig signingConfigs.debug
@@ -281,7 +249,7 @@ android {
         stable {
             dimension "buildType"
             buildConfigField "boolean", "IS_PLAYSTORE_BUILD", "false"
-            buildConfigField "boolean", "UPDATE_CHECKING", "true"
+            buildConfigField "boolean", "UPDATE_CHECKING", "false"
             buildConfigField "boolean", "UPDATE_CHECKING_NETWORK", "false"
             buildConfigField "String", "BRANCH", "\"${getBranch()}\""
 
@@ -334,6 +302,7 @@ android {
             java.srcDirs = ['common/src', 'java/src', 'java/stable/java']
             kotlin.srcDirs = ['common/src', 'java/src', 'java/stable/java']
             manifest.srcFile 'java/stable/AndroidManifest.xml'
+            res.srcDirs = ['java/keyboard/res']
         }
 
         unstable {

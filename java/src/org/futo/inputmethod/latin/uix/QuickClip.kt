@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix
 
+import local.escale.theme.rounded
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
@@ -116,7 +116,7 @@ private fun QuickClipPill(icon: Painter, contentDescription: String, text: Strin
     }) {
         Surface(
             color = LocalKeyboardScheme.current.keyboardContainer,
-            shape = RoundedCornerShape(8.dp)
+            shape = rounded(8.dp)
         ) {
             CompositionLocalProvider(LocalContentColor provides LocalKeyboardScheme.current.onKeyboardContainer) {
                 Row(

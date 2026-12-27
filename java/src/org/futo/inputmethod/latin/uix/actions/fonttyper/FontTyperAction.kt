@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix.actions.fonttyper
 
+import local.escale.theme.rounded
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -316,7 +316,7 @@ internal fun FontTyperContents(
             Surface(
                 color = LocalKeyboardScheme.current.surface,
                 border = BorderStroke(1.dp, SolidColor(LocalKeyboardScheme.current.outline)),
-                shape = RoundedCornerShape(8.dp),
+                shape = rounded(8.dp),
                 modifier = Modifier.weight(1.0f).height(
                     (with(LocalDensity.current) {
                         (18.sp.toDp()) * (text.value.count { it == '\n' } + 1)
@@ -347,7 +347,7 @@ internal fun FontTyperContents(
                     onSent()
                 },
                 enabled = text.value.isNotBlank(),
-                shape = RoundedCornerShape(16.dp),
+                shape = rounded(16.dp),
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier.size(48.dp).align(Alignment.Bottom)
             ) {

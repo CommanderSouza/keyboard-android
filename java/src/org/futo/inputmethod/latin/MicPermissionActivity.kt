@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin
 
+import local.escale.theme.rounded
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -13,7 +14,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -77,7 +77,7 @@ private fun MicPermissionRequester(onExit: () -> Unit) {
             modifier = Modifier
                 .padding(8.dp)
                 .wrapContentHeight(),
-            shape = RoundedCornerShape(8.dp),
+            shape = rounded(8.dp),
             color = MaterialTheme.colorScheme.primaryContainer
         ) {
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onPrimaryContainer) {

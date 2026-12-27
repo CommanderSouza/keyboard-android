@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix.settings.pages
 
+import local.escale.theme.rounded
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -143,7 +143,7 @@ fun CreditCategorySection(
     Surface(
         color = color,
         modifier = Modifier.widthIn(200.dp, 360.dp),
-        shape = RoundedCornerShape(24.dp)
+        shape = rounded(24.dp)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.height(55.dp), contentAlignment = Alignment.Center) {
@@ -242,6 +242,11 @@ fun CreditsScreen(navController: NavHostController = rememberNavController()) {
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Text(
+                stringResource(R.string.modified_notice),
+                style = Typography.Body.RegularMl
+            )
+
             Text(
                 stringResource(R.string.credits_menu_header_text),
                 style = Typography.Body.RegularMl
