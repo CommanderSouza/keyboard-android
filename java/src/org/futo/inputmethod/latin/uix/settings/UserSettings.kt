@@ -11,12 +11,15 @@ import org.futo.inputmethod.latin.uix.SettingsKey
 
 data class UserSetting(
     @StringRes val name: Int,
+    /** A longer text that search looks in; the rows show no descriptions. */
     @StringRes val subtitle: Int? = null,
     @StringRes val searchTags: Int? = null,
     val searchTagList: List<Int>? = searchTags?.let { listOf(it) } ?: null,
     val visibilityCheck: (@Composable () -> Boolean)? = null,
     val appearInSearchIfVisibilityCheckFailed: Boolean = true,
     val appearsInSearch: Boolean = true,
+    /** Drawn on its own, between the groups of rows. */
+    val standalone: Boolean = false,
     val component: @Composable () -> Unit,
 )
 
@@ -46,7 +49,6 @@ fun userSettingNavigationItem(
             title = stringResource(title),
             style = style,
             icon = icon?.let { painterResource(it) },
-            subtitle = subtitle?.let { stringResource(it) },
             navigate = {
                 if(navigateTo != null) navController!!.navigate(navigateTo)
                 navigate?.invoke(navController!!)
@@ -74,7 +76,6 @@ fun userSettingToggleSharedPrefs(
             title = stringResource(title),
             key = key,
             default = def,
-            subtitle = subtitle?.let { stringResource(it) },
             disabledSubtitle = disabledSubtitle?.let { stringResource(it) },
             disabled = disabled(),
             icon = icon,
@@ -99,7 +100,6 @@ fun userSettingToggleDataStore(
         SettingToggleDataStore(
             title = stringResource(title),
             setting = setting,
-            subtitle = subtitle?.let { stringResource(it) },
             disabledSubtitle = disabledSubtitle?.let { stringResource(it) },
             disabled = disabled(),
             icon = icon
@@ -112,8 +112,13 @@ fun userSettingDecorationOnly(
 ): UserSetting = UserSetting(
     name = 0,
     component = decoration,
-    appearsInSearch = false
+    appearsInSearch = false,
+    standalone = true
 )
+
+fun userSettingTitle(@StringRes title: Int): UserSetting = userSettingDecorationOnly { ScreenTitle(stringResource(title)) }
+
+val userSettingGap = userSettingDecorationOnly { SettingsGap() }
 
 @Composable
 fun UserSettingsMenu.render(showBack: Boolean = true, showTitle: Boolean = true) {
@@ -122,11 +127,21 @@ fun UserSettingsMenu.render(showBack: Boolean = true, showTitle: Boolean = true)
     if(showTitle) {
         ScreenTitle(stringResource(title), showBack = showBack, navController)
     }
-    settings.forEach {
-        if(it.visibilityCheck?.invoke() != false) {
-            it.component()
+    var i = 0
+    while(i < settings.size) {
+        if(settings[i].standalone) {
+            settings[i++].Row()
+        } else {
+            val rows = settings.drop(i).takeWhile { !it.standalone }
+            SettingsGroup { rows.forEach { it.Row() } }
+            i += rows.size
         }
     }
+}
+
+@Composable
+private fun UserSetting.Row() {
+    if(visibilityCheck?.invoke() != false) component()
 }
 
 @Composable

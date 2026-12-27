@@ -4,7 +4,6 @@ import local.escale.theme.rounded
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
@@ -27,7 +25,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.futo.inputmethod.latin.DisplayTop4Setting
 import org.futo.inputmethod.latin.LegacySwipeSetting
@@ -45,17 +42,17 @@ import org.futo.inputmethod.latin.uix.SuggestionSeparator
 import org.futo.inputmethod.latin.uix.getSetting
 import org.futo.inputmethod.latin.uix.settings.NavigationItem
 import org.futo.inputmethod.latin.uix.settings.NavigationItemStyle
+import org.futo.inputmethod.latin.uix.settings.useSharedPrefsBool
+import org.futo.inputmethod.latin.uix.settings.userSettingGap
+import org.futo.inputmethod.latin.uix.settings.userSettingToggleDataStore
 import org.futo.inputmethod.latin.uix.settings.ScreenTitle
 import org.futo.inputmethod.latin.uix.settings.ScrollableList
 import org.futo.inputmethod.latin.uix.settings.SettingRadio
-import org.futo.inputmethod.latin.uix.settings.SettingToggleDataStore
 import org.futo.inputmethod.latin.uix.settings.SettingToggleRaw
 import org.futo.inputmethod.latin.uix.settings.UserSetting
 import org.futo.inputmethod.latin.uix.settings.UserSettingsMenu
 import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
-import org.futo.inputmethod.latin.uix.settings.userSettingDecorationOnly
-import org.futo.inputmethod.latin.uix.settings.userSettingNavigationItem
 import org.futo.inputmethod.latin.uix.settings.userSettingToggleSharedPrefs
 import org.futo.inputmethod.latin.uix.suggestionStyleAlternative
 import org.futo.inputmethod.latin.uix.suggestionStylePrimary
@@ -92,10 +89,8 @@ private fun RowScope.PreviewSuggestionItem(word: String, isAutocorrect: Boolean)
 
 @Composable
 private fun PreviewSuggestions(word1: String, word2: String, word3: String, isAlt: Boolean) {
-    Row(Modifier.fillMaxWidth().background(
+    Row(Modifier.padding(top = 4.dp).fillMaxWidth().height(36.dp).background(
         LocalKeyboardScheme.current.keyboardSurfaceDim, rounded(4.dp)
-    ).border(
-        Dp.Hairline, LocalKeyboardScheme.current.outline.copy(alpha=0.3f), rounded(4.dp)
     ).padding(4.dp))  {
         PreviewSuggestionItem(word1, false)
         SuggestionSeparator()
@@ -214,6 +209,10 @@ fun KASROZMenu() {
     }
 }
 
+private val visibilityCheckSwipe = @Composable {
+    useSharedPrefsBool(Settings.PREF_GESTURE_INPUT, true).value
+}
+
 val SwipeMenu = UserSettingsMenu(
     title = R.string.swipe_settings_title,
     navPath = "swipe", registerNavPath = true,
@@ -230,12 +229,12 @@ val SwipeMenu = UserSettingsMenu(
             subtitle = R.string.swipe_settings_sensitive_swipe_subtitle,
             key = Settings.PREF_GESTURE_INPUT_SENSITIVITY,
             default = {false},
-        ),
+        ).copy(visibilityCheck = visibilityCheckSwipe),
 
         // KASROZ is primarily for English and the menu isn't translated, so it's hidden if user
         // doesn't have English layout
         UserSetting(R.string.swipe_settings_kasroz, subtitle = R.string.swipe_settings_kasroz_subtitle, visibilityCheck = {
-            englishSubtypes().isNotEmpty()
+            visibilityCheckSwipe() && englishSubtypes().isNotEmpty()
         }, appearInSearchIfVisibilityCheckFailed = false) {
             val nav = LocalNavController.current
             NavigationItem(
@@ -250,7 +249,9 @@ val SwipeMenu = UserSettingsMenu(
 
         UserSetting(
             name = R.string.swipe_settings_suggest_mode,
-            searchTags = R.string.swipe_settings_suggest_mode_tags
+            searchTags = R.string.swipe_settings_suggest_mode_tags,
+            standalone = true,
+            visibilityCheck = visibilityCheckSwipe
         ) {
             val alt1 = stringResource(R.string.swipe_settings_suggest_mode_alternative_word_1)
             val alt2 = stringResource(R.string.swipe_settings_suggest_mode_alternative_word_2)
@@ -274,36 +275,12 @@ val SwipeMenu = UserSettingsMenu(
             )
         },
 
-        userSettingDecorationOnly {
-            ScreenTitle(stringResource(R.string.swipe_settings_miscellaneous_title))
-        },
+        userSettingGap,
 
-        userSettingNavigationItem(
-            title = R.string.swipe_settings_configure_shortcuts,
-            subtitle = R.string.swipe_settings_configure_shortcuts_subtitle,
-            navigateTo = LongPressMenu.navPath,
-            style = NavigationItemStyle.Misc
-        ).copy(appearsInSearch=false),
-
-        userSettingDecorationOnly {
-            val useLegacy = useDataStoreValue(LegacySwipeSetting)
-            val showUseLegacy = remember { mutableStateOf(useLegacy) }
-
-            Spacer(Modifier.height(8.dp))
-            if(!showUseLegacy.value) {
-                TextButton(onClick = {
-                    showUseLegacy.value = true
-                }) {
-                    Text(stringResource(R.string.swipe_settings_show_unsupported))
-                }
-            } else {
-                SettingToggleDataStore(
-                    title = stringResource(R.string.swipe_settings_use_old_swipe),
-                    subtitle = stringResource(
-                        if(useLegacy) R.string.swipe_settings_use_old_swipe_subtitle else R.string.swipe_settings_use_old_swipe_subtitle_short),
-                    setting = LegacySwipeSetting
-                )
-            }
-        },
+        userSettingToggleDataStore(
+            title = R.string.swipe_settings_use_old_swipe,
+            subtitle = R.string.swipe_settings_use_old_swipe_subtitle,
+            setting = LegacySwipeSetting
+        ).copy(visibilityCheck = visibilityCheckSwipe)
     )
 )

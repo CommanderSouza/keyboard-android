@@ -38,6 +38,8 @@ import org.futo.inputmethod.latin.uix.SYSTEM_VOICE_INPUT_PACKAGE
 import org.futo.inputmethod.latin.uix.TextEditPopupActivity
 import org.futo.inputmethod.latin.uix.USE_SYSTEM_VOICE_INPUT
 import org.futo.inputmethod.latin.uix.settings.NavigationItem
+import org.futo.inputmethod.latin.uix.settings.SettingsGap
+import org.futo.inputmethod.latin.uix.settings.userSettingGap
 import org.futo.inputmethod.latin.uix.settings.NavigationItemStyle
 import org.futo.inputmethod.latin.uix.settings.UserSetting
 import org.futo.inputmethod.latin.uix.settings.UserSettingsMenu
@@ -71,31 +73,49 @@ val HomeScreenLite = UserSettingsMenu(
 
         userSettingNavigationItem(
             title = R.string.language_settings_title,
-            style = NavigationItemStyle.HomePrimary,
+            style = NavigationItemStyle.Misc,
             navigateTo = "languages",
             icon = R.drawable.globe
         ),
 
+        userSettingGap,
+
         userSettingNavigationItem(
-            title = R.string.settings_keyboard_typing_title,
-            style = NavigationItemStyle.HomeSecondary,
-            navigateTo = "keyboardAndTyping",
+            title = KeyboardSettingsMenu.title,
+            style = NavigationItemStyle.Misc,
+            navigateTo = KeyboardSettingsMenu.navPath,
             icon = R.drawable.keyboard
         ),
 
         userSettingNavigationItem(
+            title = TypingSettingsMenu.title,
+            style = NavigationItemStyle.Misc,
+            navigateTo = TypingSettingsMenu.navPath,
+            icon = R.drawable.edit_text
+        ),
+
+        userSettingNavigationItem(
+            title = PredictiveTextMenu.title,
+            style = NavigationItemStyle.Misc,
+            navigateTo = PredictiveTextMenu.navPath,
+            icon = R.drawable.text_prediction
+        ),
+
+        userSettingNavigationItem(
             title = SwipeMenu.title,
-            style = NavigationItemStyle.HomePrimary,
+            style = NavigationItemStyle.Misc,
             navigateTo = SwipeMenu.navPath,
             icon = R.drawable.swipe_icon
         ),
 
         userSettingNavigationItem(
-            title = R.string.prediction_settings_title,
-            style = NavigationItemStyle.HomeTertiary,
-            navigateTo = PredictiveTextMenu.navPath,
-            icon = R.drawable.text_prediction
+            title = LongPressMenu.title,
+            style = NavigationItemStyle.Misc,
+            navigateTo = LongPressMenu.navPath,
+            icon = R.drawable.ic_gesture
         ),
+
+        userSettingGap,
 
         UserSetting(
             name = R.string.voice_input_settings_title
@@ -107,7 +127,7 @@ val HomeScreenLite = UserSettingsMenu(
 
             NavigationItem(
                 title = stringResource(R.string.voice_input_settings_title),
-                style = NavigationItemStyle.HomePrimary,
+                style = NavigationItemStyle.Misc,
                 subtitle = if(useExternal && name != null) {
                     stringResource(R.string.voice_input_settings_builtin_disabled_notice2, name)
                 } else { null },
@@ -117,59 +137,59 @@ val HomeScreenLite = UserSettingsMenu(
         },
 
         userSettingNavigationItem(
-            title = R.string.action_settings_title,
-            style = NavigationItemStyle.HomeSecondary,
-            navigateTo = "actions",
-            icon = R.drawable.smile
-        ),
-
-        userSettingNavigationItem(
             title = R.string.action_clipboard_manager_title,
-            style = NavigationItemStyle.HomeSecondary,
+            style = NavigationItemStyle.Misc,
             navigateTo = ClipboardHistoryAction.settingsMenu!!.navPath,
             icon = R.drawable.clipboard_manager
         ),
 
-        //if(!isPaid) {
         userSettingNavigationItem(
-            title = R.string.payment_screen_short_title,
-            style = NavigationItemStyle.HomePrimary,
-            navigateTo = "payment",
-            icon = R.drawable.dollar_sign,
-        ).copy(visibilityCheck = {
-            useDataStoreValue(IS_ALREADY_PAID) == false
-        }, appearInSearchIfVisibilityCheckFailed = false),
-        //}
+            title = R.string.action_settings_title,
+            style = NavigationItemStyle.Misc,
+            navigateTo = "actions",
+            icon = R.drawable.more_horizontal
+        ),
+
+        userSettingGap,
 
         userSettingNavigationItem(
-            title = R.string.help_menu_title,
-            style = NavigationItemStyle.HomeSecondary,
-            navigateTo = "help",
+            title = MiscMenu.title,
+            style = NavigationItemStyle.Misc,
+            navigateTo = MiscMenu.navPath,
+            icon = R.drawable.ic_backup
+        ),
+
+        userSettingNavigationItem(
+            title = HelpMenu.title,
+            style = NavigationItemStyle.Misc,
+            navigateTo = HelpMenu.navPath,
             icon = R.drawable.help_circle
         ),
 
-        //if(isDeveloper || LocalInspectionMode.current) {
+        userSettingNavigationItem(
+            title = R.string.payment_screen_short_title,
+            style = NavigationItemStyle.Misc,
+            navigateTo = "payment",
+            icon = R.drawable.dollar_sign
+        ).copy(visibilityCheck = {
+            useDataStoreValue(IS_ALREADY_PAID) == false
+        }, appearInSearchIfVisibilityCheckFailed = false),
+
+        userSettingNavigationItem(
+            title = R.string.credits_menu_title,
+            style = NavigationItemStyle.Misc,
+            navigateTo = "credits",
+            icon = R.drawable.ic_favorite
+        ),
+
         userSettingNavigationItem(
             title = R.string.dev_settings_title,
-            style = NavigationItemStyle.HomeTertiary,
+            style = NavigationItemStyle.Misc,
             navigateTo = "developer",
             icon = R.drawable.code
         ).copy(visibilityCheck = {
             useDataStoreValue(IS_DEVELOPER) == true || LocalInspectionMode.current
-        }),
-        //}
-
-        userSettingNavigationItem(
-            title = R.string.misc_settings_title,
-            style = NavigationItemStyle.MiscNoArrow,
-            navigateTo = "misc",
-        ),
-
-        userSettingNavigationItem(
-            title = R.string.credits_menu_title,
-            style = NavigationItemStyle.MiscNoArrow,
-            navigateTo = "credits",
-        ),
+        })
     )
 )
 
@@ -207,6 +227,7 @@ fun HomeScreen(navController: NavHostController = rememberNavController()) {
 
             ConditionalMigrateUpdateNotice()
             ConditionalUnpaidNoticeWithNav(navController)
+            if(!isPaid) SettingsGap()
 
             HomeScreenLite.render(showTitle = false)
 

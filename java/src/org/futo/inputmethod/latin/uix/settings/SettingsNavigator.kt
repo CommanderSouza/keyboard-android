@@ -12,7 +12,6 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
-import org.futo.inputmethod.engine.IMESettingsMenu
 import org.futo.inputmethod.engine.SettingsByLanguage
 import org.futo.inputmethod.latin.toLocale
 import org.futo.inputmethod.latin.uix.ErrorDialog
@@ -39,7 +38,8 @@ import org.futo.inputmethod.latin.uix.settings.pages.HelpMenu
 import org.futo.inputmethod.latin.uix.settings.pages.HomeScreen
 import org.futo.inputmethod.latin.uix.settings.pages.HomeScreenLite
 import org.futo.inputmethod.latin.uix.settings.pages.KASROZMenu
-import org.futo.inputmethod.latin.uix.settings.pages.KeyboardAndTypingScreen
+import org.futo.inputmethod.latin.uix.settings.pages.LanguageScreen
+import org.futo.inputmethod.latin.uix.settings.pages.LongPressOrderScreen
 import org.futo.inputmethod.latin.uix.settings.pages.KeyboardSettingsMenu
 import org.futo.inputmethod.latin.uix.settings.pages.LanguageSettingsLite
 import org.futo.inputmethod.latin.uix.settings.pages.LanguagesScreen
@@ -79,6 +79,7 @@ object Route {
     @Serializable data class Error(val title: String, val body: String)
     @Serializable data class Info(val title: String, val body: String)
     @Serializable data class AddLayout(val lang: String)
+    @Serializable data class Language(val locale: String)
     @Serializable data class PersonalDictList(val lang: String?)
     @Serializable data class PersonalDictWord(val lang: String?, val word: String?)
     @Serializable data class PersonalDictDelete(val dict: String)
@@ -102,8 +103,7 @@ val SettingsMenus = listOf(
     ActionsScreen,
     HelpMenu,
     MiscMenu,
-    CreditsScreenLite,
-    IMESettingsMenu
+    CreditsScreenLite
 ) + AllActions.mapNotNull { it.settingsMenu } + SettingsByLanguage.values
 
 
@@ -131,6 +131,7 @@ fun SettingsNavigator(
             popExitTransition = { ExitTransition.None }
         ) {
             with(NavGraphBuilderWrapper(this)) {
+                composable<Route.Language> { LanguageScreen(nav, it.locale) }
                 composable<Route.AddLayout> { SelectLayoutsScreen(nav, it.lang.toLocale()) }
 
                 parent.composable<Route.PersonalDictList> {
@@ -161,7 +162,7 @@ fun SettingsNavigator(
             SettingsMenus.forEach { menu ->
                 if(menu.registerNavPath) composable(menu.navPath) { UserSettingsMenuScreen(menu) }
             }
-            composable("keyboardAndTyping") { KeyboardAndTypingScreen(navController) }
+            composable("longPressOrder") { LongPressOrderScreen(navController) }
             composable("resize") { ResizeScreen(navController) }
             composable("developer") { DeveloperScreen(navController) }
             composable("devtextedit") { DevEditTextVariationsScreen(navController) }

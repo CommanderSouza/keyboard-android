@@ -1,55 +1,31 @@
 package org.futo.inputmethod.latin.uix.settings.pages
 
-import local.escale.theme.rounded
-import org.futo.inputmethod.latin.uix.theme.keyboardColors
 import android.view.inputmethod.InputMethodSubtype
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonColors
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import java.util.Locale
 import kotlinx.coroutines.runBlocking
+import org.futo.inputmethod.engine.SettingsByLanguage
 import org.futo.inputmethod.latin.MultilingualBucketSetting
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.Subtypes
@@ -60,305 +36,28 @@ import org.futo.inputmethod.latin.uix.getSetting
 import org.futo.inputmethod.latin.uix.icon
 import org.futo.inputmethod.latin.uix.kindTitle
 import org.futo.inputmethod.latin.uix.namePreferenceKeyFor
+import org.futo.inputmethod.latin.uix.settings.BottomSpacer
+import org.futo.inputmethod.latin.uix.settings.NavigationItem
 import org.futo.inputmethod.latin.uix.settings.NavigationItemStyle
 import org.futo.inputmethod.latin.uix.settings.Route
 import org.futo.inputmethod.latin.uix.settings.ScreenTitle
-import org.futo.inputmethod.latin.uix.settings.Tip
+import org.futo.inputmethod.latin.uix.settings.ScrollableList
+import org.futo.inputmethod.latin.uix.settings.SettingItem
+import org.futo.inputmethod.latin.uix.settings.SettingToggleRaw
+import org.futo.inputmethod.latin.uix.settings.SettingsGap
+import org.futo.inputmethod.latin.uix.settings.SettingsGroup
 import org.futo.inputmethod.latin.uix.settings.UserSettingsMenu
 import org.futo.inputmethod.latin.uix.settings.pages.modelmanager.openModelImporter
 import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
 import org.futo.inputmethod.latin.uix.settings.userSettingNavigationItem
-import org.futo.inputmethod.latin.uix.theme.Typography
-import org.futo.inputmethod.latin.uix.theme.UixThemeWrapper
-import org.futo.inputmethod.latin.uix.urlEncode
 import org.futo.inputmethod.latin.utils.Dictionaries
 import org.futo.inputmethod.latin.utils.SubtypeLocaleUtils
 import org.futo.inputmethod.latin.xlm.ModelPaths
 import org.futo.inputmethod.updates.openURI
-import java.util.Locale
 
 private val InputMethodSubtype.layoutSetName
     get() = SubtypeLocaleUtils.getKeyboardLayoutSetName(this)
-
-data class LanguageItem(
-    val languageName: String,
-    val options: LanguageOptions,
-    val layouts: List<Pair<InputMethodSubtype, String>>,
-    val inMultilingualBucket: Boolean
-)
-
-@Composable
-fun LanguageConfigurable(
-    kind: FileKind,
-    selection: String,
-    onSelected: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-        .clickable(enabled = true) { onSelected() }
-        .padding(start = 16.dp, top = 8.dp, end = 6.dp, bottom = 8.dp)
-        .defaultMinSize(0.dp, 50.dp)) {
-        Column(
-            modifier = Modifier
-                .weight(1.0f)
-                .align(Alignment.CenterVertically)
-        ) {
-            Row {
-                Icon(
-                    painterResource(kind.icon()),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .align(Alignment.CenterVertically)
-                        .size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
-                )
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Text(
-                    kind.kindTitle(LocalResources.current),
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                    style = Typography.Small,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Text(
-                selection,
-                style = Typography.Body.RegularMl
-            )
-
-        }
-        Icon(
-            Icons.Default.ArrowForward,
-            contentDescription = null,
-            modifier = Modifier
-                .align(Alignment.CenterVertically)
-                .size(44.dp)
-                .padding(10.dp)
-        )
-    }
-}
-
-@Composable
-fun LayoutConfigurable(
-    name: String,
-    active: Boolean,
-    onDelete: () -> Unit,
-    canDelete: Boolean
-) {
-    Row(
-        modifier = Modifier
-            .padding(start = 16.dp, end = 6.dp)
-            .height(44.dp)
-    ) {
-        Text(
-            name,
-            style = Typography.Body.RegularMl,
-            modifier = Modifier.align(Alignment.CenterVertically)
-        )
-
-        Spacer(modifier = Modifier.weight(1.0f))
-
-        //Switch(checked = active, onCheckedChange = {}, modifier = Modifier.align(Alignment.CenterVertically))
-        Spacer(modifier = Modifier.width(8.dp))
-
-        if (canDelete) {
-            IconButton(onClick = onDelete, modifier = Modifier.align(Alignment.CenterVertically)) {
-                Icon(painterResource(id = R.drawable.trash), contentDescription = null)
-            }
-        }
-    }
-}
-
-@Composable
-fun ActionableItem(
-    icon: Painter,
-    text: String,
-    color: Color,
-    onTrigger: () -> Unit
-) {
-    TextButton(
-        onClick = onTrigger, colors = ButtonColors(
-            containerColor = color,
-            contentColor = contentColorFor(color),
-            disabledContainerColor = color,
-            disabledContentColor = contentColorFor(color).copy(alpha = 0.75f)
-        ), modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp, 0.dp)
-            .height(44.dp)
-    ) {
-        Row {
-            Icon(
-                icon,
-                contentDescription = null,
-                modifier = Modifier.align(Alignment.CenterVertically)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text,
-                modifier = Modifier.align(Alignment.CenterVertically),
-                style = Typography.Body.Medium
-            )
-        }
-    }
-}
-
-@Composable
-fun LanguageSurface(
-    item: LanguageItem,
-    modifier: Modifier = Modifier,
-    onConfigurableSelected: (FileKind) -> Unit,
-    onLayoutRemoved: (InputMethodSubtype) -> Unit,
-    onLayoutAdditionRequested: () -> Unit,
-    onLanguageRemoved: () -> Unit,
-    onToggleMultilingualBucket: (Boolean) -> Unit
-) {
-    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Column(
-            modifier
-                .padding(start = 32.dp, end = 32.dp)
-                .widthIn(296.dp, 400.dp)
-                .background(
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = rounded(16.dp)
-                )
-                .border(
-                    1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    shape = rounded(16.dp)
-                )
-                .padding(top = 14.dp, bottom = 12.dp)
-        ) {
-            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSecondaryContainer) {
-                Text(
-                    item.languageName,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp),
-                    style = Typography.Heading.MediumMl
-                )
-
-                if (item.options.dictionary == null) {
-                    Tip(stringResource(R.string.language_settings_warning_language_has_no_dict))
-                } else {
-                    Spacer(modifier = Modifier.height(32.dp))
-                }
-
-                LanguageConfigurable(
-                    kind = FileKind.VoiceInput,
-                    selection = item.options.voiceInputModel
-                        ?: stringResource(R.string.language_settings_resource_none)
-                ) { onConfigurableSelected(FileKind.VoiceInput) }
-                LanguageConfigurable(
-                    kind = FileKind.Dictionary,
-                    selection = item.options.dictionary
-                        ?: stringResource(R.string.language_settings_resource_none)
-                ) { onConfigurableSelected(FileKind.Dictionary) }
-                LanguageConfigurable(
-                    kind = FileKind.Transformer,
-                    selection = item.options.transformerModel
-                        ?: stringResource(R.string.language_settings_resource_none)
-                ) { onConfigurableSelected(FileKind.Transformer) }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Text(
-                    stringResource(R.string.language_settings_layouts_of_this_language),
-                    modifier = Modifier
-                        .padding(start = 16.dp, end = 16.dp),
-                    style = Typography.SmallMl,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
-                )
-
-                Spacer(modifier = Modifier.height(9.dp))
-
-                item.layouts.forEach {
-                    LayoutConfigurable(
-                        name = it.second,
-                        active = true,
-                        onDelete = { onLayoutRemoved(it.first) },
-                        canDelete = (item.layouts.size > 1)
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                }
-
-                Spacer(modifier = Modifier.height(21.dp))
-
-                Row(Modifier.padding(start = 16.dp, end = 6.dp)) {
-                    Text(
-                        stringResource(R.string.language_settings_enable_multilingual_typing_for_this_language),
-                        modifier = Modifier
-                            .weight(1.0f)
-                            .align(Alignment.CenterVertically),
-                        style = Typography.SmallMl,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
-                    )
-                    Checkbox(
-                        checked = item.inMultilingualBucket,
-                        onCheckedChange = { onToggleMultilingualBucket(it) },
-                        modifier = Modifier.align(Alignment.CenterVertically),
-                        colors = CheckboxDefaults.colors(
-                            checkedColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            uncheckedColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            checkmarkColor = MaterialTheme.colorScheme.secondaryContainer
-                        )
-                    )
-                }
-
-
-                Spacer(modifier = Modifier.height(21.dp))
-
-                ActionableItem(
-                    icon = painterResource(id = R.drawable.plus_circle),
-                    text = stringResource(R.string.language_settings_add_layout_for_this_language),
-                    color = MaterialTheme.colorScheme.primary,
-                    onTrigger = onLayoutAdditionRequested
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                ActionableItem(
-                    icon = painterResource(id = R.drawable.trash),
-                    text = stringResource(R.string.language_settings_remove_this_language),
-                    color = MaterialTheme.colorScheme.error,
-                    onTrigger = onLanguageRemoved
-                )
-            }
-        }
-    }
-}
-
-@Preview
-@Composable
-fun LanguageSurfacePreview() {
-    UixThemeWrapper(colorScheme = keyboardColors(LocalContext.current, dark = true)) {
-        LanguageSurface(
-            item = LanguageItem(
-                languageName = "Language Name",
-                options = LanguageOptions(
-                    "Model Name",
-                    "Model Name",
-                    "Model Name"
-                ),
-                layouts = listOf(
-                    InputMethodSubtype.InputMethodSubtypeBuilder().build() to "QWERTY",
-                    InputMethodSubtype.InputMethodSubtypeBuilder().build() to "Dvorak"
-                ),
-                inMultilingualBucket = true
-            ),
-            onLanguageRemoved = { }, onLayoutRemoved = { }, onConfigurableSelected = { },
-            onLayoutAdditionRequested = { }, onToggleMultilingualBucket = { })
-    }
-}
-
-data class LanguageOptions(
-    val voiceInputModel: String?,
-    val dictionary: String?,
-    val transformerModel: String?
-)
 
 @Composable
 fun ConfirmResourceActionDialog(
@@ -373,7 +72,7 @@ fun ConfirmResourceActionDialog(
     locale: Locale
 ) {
     val hasBuiltInFallback = if (resourceKind == FileKind.VoiceInput) {
-        ResourceHelper.BuiltInVoiceInputFallbacks[locale.language] != null
+        ResourceHelper.builtInVoiceModel(locale) != null
     } else if (resourceKind == FileKind.Dictionary) {
         Dictionaries.getDictionaryIfExists(LocalContext.current, locale, Dictionaries.DictionaryKind.Any) != null
     } else {
@@ -497,261 +196,233 @@ fun ConfirmDeleteLanguageDialog(
 }
 
 
-data class DeleteInfo(
-    val locale: Locale,
-    val kind: FileKind
-)
-
-val LanguageSettingsTop = listOf(
-    userSettingNavigationItem(
-        title = R.string.language_settings_add_language_button,
-        style = NavigationItemStyle.Misc,
-        navigateTo = "addLanguage",
-    )
-)
-val LanguageSettingsBottom = listOf(
-    userSettingNavigationItem(
-        title = R.string.language_settings_import_resource_from_file,
-        style = NavigationItemStyle.Misc,
-        navigate = { nav ->
-            openModelImporter(nav.context)
-        },
-    ),
-    userSettingNavigationItem(
-        title = R.string.language_settings_explore_voice_input_models_online,
-        style = NavigationItemStyle.Misc,
-        navigate = { nav ->
-            nav.context.openURI(
-                FileKind.VoiceInput.getAddonUrlForLocale(null),
-                true
-            )
-        },
-    ),
-    userSettingNavigationItem(
-        title = R.string.language_settings_explore_dictionaries_online,
-        style = NavigationItemStyle.Misc,
-        navigate = { nav ->
-            nav.context.openURI(
-                FileKind.Dictionary.getAddonUrlForLocale(null),
-                true
-            )
-        },
-    ),
-    userSettingNavigationItem(
-        title = R.string.language_settings_explore_transformers_online,
-        style = NavigationItemStyle.Misc,
-        navigate = { nav ->
-            nav.context.openURI(
-                FileKind.Transformer.getAddonUrlForLocale(null),
-                true
-            )
-        },
-    )
-)
-
+/** The list of languages; search also finds what each language's page holds. */
 val LanguageSettingsLite = UserSettingsMenu(
     title = R.string.language_settings_title,
     navPath = "languages", registerNavPath = false,
-    settings = LanguageSettingsTop + listOf(
+    settings = listOf(
+        userSettingNavigationItem(
+            title = R.string.language_settings_add_language_button,
+            style = NavigationItemStyle.Misc,
+            navigateTo = "addLanguage",
+            icon = R.drawable.plus_circle
+        ),
         userSettingNavigationItem(
             title = R.string.language_settings_manage_languages_title,
             subtitle = R.string.language_settings_manage_languages_subtitle,
             navigateTo = "languages",
             style = NavigationItemStyle.Misc
         )
-    ) + LanguageSettingsBottom
+    )
 )
+
+/** The language in its own words, with a capital as the other rows have. */
+private fun languageName(subtype: InputMethodSubtype): String =
+    Subtypes.getName(subtype).replaceFirstChar { it.titlecase(Subtypes.getLocale(subtype)) }
+
+@Composable
+private fun useLanguages(): Map<String, List<InputMethodSubtype>> {
+    val subtypes = useDataStoreValue(SubtypesSetting)
+    return remember(subtypes) { Subtypes.layoutsMappedByLanguage(subtypes).toSortedMap() }
+}
 
 @Preview(showBackground = true)
 @Composable
 fun LanguagesScreen(navController: NavHostController = rememberNavController()) {
     val context = LocalContext.current
-    val resources = LocalResources.current
-    val deleteDialogInfo: MutableState<DeleteInfo?> = remember { mutableStateOf(null) }
-    val languageDeleteInfo: MutableState<Locale?> = remember { mutableStateOf(null) }
+    val languages = useLanguages()
 
-    val inputMethods = useDataStoreValue(SubtypesSetting)
-    val inputMethodList = remember(inputMethods) {
-        Subtypes.layoutsMappedByLanguage(inputMethods)
+    ScrollableList {
+        ScreenTitle(stringResource(R.string.language_settings_title), showBack = true, navController)
+
+        SettingsGroup {
+            languages.forEach { (localeString, subtypes) ->
+                NavigationItem(
+                    title = languageName(subtypes.first()),
+                    subtitle = subtypes.joinToString { Subtypes.getLayoutName(context, it.layoutSetName) },
+                    style = NavigationItemStyle.Misc,
+                    navigate = { navController.navigate(Route.Language(localeString)) }
+                )
+            }
+        }
+        SettingsGap()
+        SettingsGroup { LanguageSettingsLite.settings.first().component() }
+        BottomSpacer()
+    }
+}
+
+/** The name of what [locale] uses for [kind], or null when it has nothing. */
+@Composable
+private fun resourceName(kind: FileKind, locale: Locale): String? {
+    val context = LocalContext.current
+    return when(kind) {
+        FileKind.VoiceInput ->
+            ResourceHelper.tryFindingVoiceInputModelForLocale(context, locale)?.name?.let { stringResource(it) }
+
+        FileKind.Dictionary -> {
+            val imported = runBlocking { ResourceHelper.findKeyForLocaleAndKind(context, locale, kind) }
+            when {
+                imported != null -> runBlocking {
+                    context.getSetting(kind.namePreferenceKeyFor(imported), "Dictionary")
+                } + " " + stringResource(R.string.language_settings_resource_imported_indicator)
+
+                Dictionaries.getDictionaryIfExists(context, locale, Dictionaries.DictionaryKind.Any) != null ->
+                    stringResource(R.string.language_settings_resource_builtin_dictionary_name)
+
+                else -> null
+            }
+        }
+
+        FileKind.Transformer ->
+            runBlocking { ModelPaths.getModelOptions(context) }[locale.language]?.loadDetails()?.let {
+                if(it.isUnsupported()) {
+                    it.name + " " + stringResource(R.string.language_settings_resource_unsupported_indicator)
+                } else {
+                    it.name
+                }
+            }
+
+        FileKind.Invalid -> null
+    }
+}
+
+/** One language: its layouts, what it uses to write and listen, and its removal. */
+@Composable
+fun LanguageScreen(navController: NavHostController, localeString: String) {
+    val context = LocalContext.current
+    val languages = useLanguages()
+    val subtypes = languages[localeString] ?: return
+    val locale = remember(localeString) { Subtypes.getLocale(localeString) }
+    val multilingual = useDataStore(MultilingualBucketSetting)
+
+    var changing by remember { mutableStateOf<FileKind?>(null) }
+    var removing by remember { mutableStateOf(false) }
+
+    // An import happens in another screen, so look again on the way back.
+    var resumed by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        resumed++
+        onPauseOrDispose { }
     }
 
-    val multilingualBucket = useDataStore(MultilingualBucketSetting)
-
-    val inputMethodKeys = remember(inputMethodList) { inputMethodList.keys.toList().sorted() }
-
-    if (deleteDialogInfo.value != null) {
-        val info = deleteDialogInfo.value!!
+    changing?.let { kind ->
         ConfirmResourceActionDialog(
-            onDismissRequest = { deleteDialogInfo.value = null },
+            onDismissRequest = { changing = null },
             onExplore = {
-                context.openURI(info.kind.getAddonUrlForLocale(info.locale), true)
-                deleteDialogInfo.value = null
+                context.openURI(kind.getAddonUrlForLocale(locale), true)
+                changing = null
             },
             onDelete = {
-                ResourceHelper.deleteResourceForLanguage(context, info.kind, info.locale)
-                deleteDialogInfo.value = null
+                ResourceHelper.deleteResourceForLanguage(context, kind, locale)
+                changing = null
+                resumed++
             },
             onImport = {
                 openModelImporter(context)
-                deleteDialogInfo.value = null
+                changing = null
             },
-
-            resourceKind = info.kind,
-            locale = info.locale,
+            resourceKind = kind,
+            locale = locale,
             isCurrentlySet = runBlocking {
-                ResourceHelper.findFileForKind(
-                    context,
-                    info.locale,
-                    info.kind
-                )?.exists() == true
-            }
-        )
-    } else if (languageDeleteInfo.value != null) {
-        val info = languageDeleteInfo.value!!
-        ConfirmDeleteLanguageDialog(
-            locale = info,
-            onDelete = {
-                languageDeleteInfo.value = null
-
-                val key = inputMethodKeys.find { localeString ->
-                    Subtypes.getLocale(localeString) == info
-                }
-
-                if (key != null) {
-                    val subtypes = inputMethodList[key]!!
-                    subtypes.forEach { Subtypes.removeLanguage(context, it) }
-
-                    if(multilingualBucket.value.contains(key)) {
-                        multilingualBucket.value.toMutableSet().apply {
-                            remove(key)
-                            multilingualBucket.setValue(this)
-                        }
-                    }
-                }
-            },
-            onDismissRequest = {
-                languageDeleteInfo.value = null
+                ResourceHelper.findFileForKind(context, locale, kind)?.exists() == true
             }
         )
     }
-    LazyColumn(horizontalAlignment = Alignment.CenterHorizontally) {
-        item {
-            ScreenTitle(
-                stringResource(R.string.language_settings_title),
-                showBack = true,
-                navController
-            )
-        }
 
-        items(LanguageSettingsTop) {
-            it.component()
-        }
+    if(removing) {
+        ConfirmDeleteLanguageDialog(
+            locale = locale,
+            onDelete = {
+                removing = false
+                navController.navigateUp()
+                subtypes.forEach { Subtypes.removeLanguage(context, it) }
+                if(localeString in multilingual.value) multilingual.setValue(multilingual.value - localeString)
+            },
+            onDismissRequest = { removing = false }
+        )
+    }
 
-        items(inputMethodKeys) { localeString ->
-            val subtypes = inputMethodList[localeString]!!
+    ScrollableList {
+        ScreenTitle(languageName(subtypes.first()), showBack = true, navController)
 
-            val locale = Subtypes.getLocale(localeString)
-
-            val name = Subtypes.getName(subtypes.first())
-
-            val voiceInputModelName = ResourceHelper.tryFindingVoiceInputModelForLocale(
-                context,
-                locale
-            )?.name?.let { stringResource(it) }
-            val dictionaryName = runBlocking {
-                ResourceHelper.findKeyForLocaleAndKind(
-                    context,
-                    locale,
-                    FileKind.Dictionary
-                )
-            }?.let {
-                runBlocking {
-                    context.getSetting(
-                        FileKind.Dictionary.namePreferenceKeyFor(it),
-                        "Dictionary"
-                    )
-                } + " " + resources.getString(
-                    R.string.language_settings_resource_imported_indicator
-                )
-             } ?: if (Dictionaries.getDictionaryIfExists(context, locale, Dictionaries.DictionaryKind.Any) != null) {
-                resources.getString(R.string.language_settings_resource_builtin_dictionary_name)
-            } else {
-                null
-            }
-
-            val transformerName =
-                runBlocking { ModelPaths.getModelOptions(context) }.get(locale.language)?.let {
-                    it.loadDetails()?.let {
-                        it.name + if (it.isUnsupported()) (" " + resources.getString(R.string.language_settings_resource_unsupported_indicator)) else ""
-                    }
-                }
-
-            val options = LanguageOptions(
-                voiceInputModel = voiceInputModelName,
-                dictionary = dictionaryName,
-                transformerModel = transformerName
-            )
-
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            LanguageSurface(
-                LanguageItem(
-                    languageName = name,
-                    options = options,
-                    layouts = subtypes.map {
-                        val name = Subtypes.getLayoutName(context, it.layoutSetName)
-                        it to name
-                    },
-                    inMultilingualBucket = multilingualBucket.value.contains(
-                        localeString
-                    )
-                ),
-                onLanguageRemoved = {
-                    languageDeleteInfo.value = locale
-                },
-                onLayoutRemoved = { subtype ->
-                    val layoutSetName = subtype.layoutSetName
-                    if(layoutSetName.startsWith("custom")) {
-                        val i = layoutSetName.substring("custom".length).toIntOrNull()
-                        if(i != null) {
-                            navController.navigate(Route.DevLayoutEdit(i))
+        ScreenTitle(stringResource(R.string.language_settings_layouts_of_this_language))
+        SettingsGroup {
+            subtypes.forEach { subtype ->
+                val layout = subtype.layoutSetName
+                SettingItem(title = Subtypes.getLayoutName(context, layout)) {
+                    if(subtypes.size > 1) {
+                        IconButton(onClick = {
+                            // A layout of his own opens in its editor instead
+                            val custom = layout.removePrefix("custom").takeIf { it != layout }?.toIntOrNull()
+                            if(custom != null) {
+                                navController.navigate(Route.DevLayoutEdit(custom))
+                            } else {
+                                Subtypes.removeLanguage(context, subtype)
+                            }
+                        }) {
+                            Icon(
+                                painterResource(R.drawable.trash),
+                                contentDescription = stringResource(R.string.language_settings_resource_remove_button),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                    } else {
-                        Subtypes.removeLanguage(context, subtype)
                     }
-                },
-                onConfigurableSelected = { kind ->
-                    if (kind == FileKind.Transformer && transformerName != null) {
-                        navController.navigate("models")
-                    } else {
-                        deleteDialogInfo.value = DeleteInfo(locale, kind)
-                    }
-                },
-                onLayoutAdditionRequested = {
-                    navController.navigate(Route.AddLayout(locale.toLanguageTag()))
-                },
-                onToggleMultilingualBucket = { to ->
-                    val newSet = multilingualBucket.value.toMutableSet()
-                    if (to) {
-                        newSet.add(localeString)
-                    } else {
-                        newSet.remove(localeString)
-                    }
-
-                    multilingualBucket.setValue(newSet)
                 }
+            }
+            NavigationItem(
+                title = stringResource(R.string.language_settings_add_layout_for_this_language),
+                style = NavigationItemStyle.MiscNoArrow,
+                navigate = { navController.navigate(Route.AddLayout(locale.toLanguageTag())) }
             )
-
-            Spacer(modifier = Modifier.height(12.dp))
         }
 
-        item {
-            Spacer(modifier = Modifier.height(32.dp))
-            ScreenTitle(stringResource(R.string.language_settings_other_options))
+        ScreenTitle(stringResource(R.string.language_settings_models))
+        SettingsGroup {
+            key(resumed) {
+                listOf(FileKind.Dictionary, FileKind.VoiceInput, FileKind.Transformer).forEach { kind ->
+                    val name = resourceName(kind, locale)
+                    NavigationItem(
+                        title = kind.kindTitle(LocalResources.current),
+                        subtitle = name ?: stringResource(R.string.language_settings_resource_none),
+                        style = NavigationItemStyle.Misc,
+                        navigate = {
+                            if(kind == FileKind.Transformer && name != null) {
+                                navController.navigate("models")
+                            } else {
+                                changing = kind
+                            }
+                        }
+                    )
+                }
+            }
         }
-        items(LanguageSettingsBottom) {
-            it.component()
+
+        SettingsGap()
+        SettingsGroup {
+            SettingsByLanguage[locale.language]?.let { menu ->
+                NavigationItem(
+                    title = stringResource(menu.title),
+                    style = NavigationItemStyle.Misc,
+                    navigate = { navController.navigate(menu.navPath) }
+                )
+            }
+            if(languages.size > 1) {
+                SettingToggleRaw(
+                    title = stringResource(R.string.language_settings_enable_multilingual_typing_for_this_language),
+                    enabled = localeString in multilingual.value,
+                    setValue = {
+                        multilingual.setValue(
+                            if(it) multilingual.value + localeString else multilingual.value - localeString
+                        )
+                    }
+                )
+            }
+            NavigationItem(
+                title = stringResource(R.string.language_settings_remove_this_language),
+                style = NavigationItemStyle.MiscNoArrow,
+                navigate = { removing = true }
+            )
         }
+        BottomSpacer()
     }
 }

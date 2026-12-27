@@ -5,8 +5,6 @@ import org.futo.inputmethod.latin.uix.theme.keyboardColors
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,11 +63,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import org.futo.inputmethod.latin.BuildConfig
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.uix.SettingsKey
-import org.futo.inputmethod.latin.uix.getSetting
 import org.futo.inputmethod.latin.uix.setSetting
 import org.futo.inputmethod.latin.uix.setSettingBlocking
 import org.futo.inputmethod.latin.uix.settings.DropDownPicker
@@ -266,7 +262,7 @@ fun UnpaidNotice(openMenu: () -> Unit = { }) {
                 Text(stringResource(R.string.payment_screen_more_options), color = MaterialTheme.colorScheme.primary)
             }
 
-            Button(onClick = openMenu, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = openMenu, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.payment_screen_pay_via_futopay, BuildConfig.PAYMENT_PRICE))
             }
         }
@@ -313,6 +309,7 @@ fun PaymentThankYouScreen(onExit: () -> Unit = { }) {
                 ParagraphText(stringResource(R.string.payment_screen_aftersales_paragraph_3))
 
                 Button(
+                    shape = MaterialTheme.shapes.small,
                     onClick = {
                         hasSeenPaidNotice.setValue(true)
                         onExit()
@@ -351,6 +348,7 @@ fun PaymentFailedScreen(onExit: () -> Unit = { }) {
         Box(modifier = Modifier.fillMaxWidth()) {
             val coroutineScope = rememberCoroutineScope()
             Button(
+                shape = MaterialTheme.shapes.small,
                 onClick = {
                     // It would be rude to immediately annoy the user again about paying, so delay the notice forever
                     coroutineScope.launch {
@@ -396,7 +394,6 @@ fun PaymentSurface(isPrimary: Boolean, onClick: (() -> Unit)? = null, content: @
         .padding(horizontal = 32.dp), contentAlignment = Center) {
         Surface(
             color = containerColor,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             shape = rounded(16.dp),
             modifier = Modifier
                 .let {
@@ -479,6 +476,7 @@ fun PaymentScreen(
 
                 if(BuildConfig.IS_PLAYSTORE_BUILD) {
                     Button(
+                        shape = MaterialTheme.shapes.small,
                         onClick = { context.openURI(BuildConfig.GOOGLEPAY_URL) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -509,6 +507,7 @@ fun PaymentScreen(
                     }*/
                 } else {
                     Button(
+                        shape = MaterialTheme.shapes.small,
                         onClick = { context.openURI(BuildConfig.FUTOPAY_URL) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -533,6 +532,7 @@ fun PaymentScreen(
                 }
 
                 OutlinedButton(
+                    shape = MaterialTheme.shapes.small,
                     onClick = {
                         navController.navigate("alreadyPaid")
                     }, colors = ButtonDefaults.outlinedButtonColors(
@@ -582,6 +582,7 @@ fun PaymentScreen(
                         val coroutineScope = rememberCoroutineScope()
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                             OutlinedButton(
+                                shape = MaterialTheme.shapes.small,
                                 onClick = {
                                     coroutineScope.launch {
                                         pushNoticeReminderTime(
@@ -694,7 +695,7 @@ fun AlreadyPaidDialog(navController: NavHostController) {
             navController.navigateUp()
         },
         confirmButton = {
-            OutlinedButton(onClick = {
+            OutlinedButton(shape = MaterialTheme.shapes.small, onClick = {
                 context.setSettingBlocking(IS_ALREADY_PAID.key, true)
                 navController.navigateUp()
                 navController.navigateUp()

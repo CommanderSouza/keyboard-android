@@ -7,7 +7,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,27 +31,30 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Send
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -70,14 +72,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.role
@@ -88,10 +88,7 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
@@ -153,53 +150,41 @@ fun ScreenTitleWithIcon(title: String, painter: Painter) {
     }
 }
 
+/** Whether the rows are inside a [SettingsGroup], which gives them their margins. */
+private val LocalInGroup = compositionLocalOf { false }
+
+/** Rows that belong together, drawn as one card as in Escale's settings. */
 @Composable
-@Preview
-fun Tip(text: String = "This is an example tip") {
-    Surface(
-        color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp), shape = rounded(4.dp)
-    ) {
-        Text(
-            text,
-            modifier = Modifier.padding(8.dp),
-            style = Typography.Body.RegularMl,
-            color = MaterialTheme.colorScheme.onPrimaryContainer
+fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    CompositionLocalProvider(LocalInGroup provides true) {
+        Column(
+            modifier.padding(horizontal = 12.dp).clip(MaterialTheme.shapes.medium),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            content = content
         )
     }
 }
 
+/** The space between two groups without a title. */
+@Composable
+fun SettingsGap() = Spacer(Modifier.height(12.dp))
+
+@Composable
+private fun Modifier.settingCard(): Modifier = if(LocalInGroup.current) {
+    clip(MaterialTheme.shapes.extraSmall)
+} else {
+    padding(horizontal = 12.dp, vertical = 1.dp).clip(MaterialTheme.shapes.small)
+}.background(MaterialTheme.colorScheme.surfaceBright)
+
 @Composable
 @Preview
-fun WarningTip(text: String = "This is an example tip") {
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp), shape = rounded(4.dp)
-    ) {
-
-        Text(
-            buildAnnotatedString {
-                appendInlineContent("icon")
-                append(' ')
-                append(text)
-            },
-            modifier = Modifier.padding(8.dp),
-            style = Typography.Body.RegularMl,
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            inlineContent = mapOf(
-                "icon" to InlineTextContent(
-                    Placeholder(
-                        width = with(LocalDensity.current) { 24.dp.toPx().toSp() },
-                        height = with(LocalDensity.current) { 24.dp.toPx().toSp() },
-                        placeholderVerticalAlign = PlaceholderVerticalAlign.Center
-                    )
-                ){
-                    Icon(Icons.Default.Warning, contentDescription = null)
-                }
-            ))
-    }
+fun Tip(text: String = "This is an example tip") {
+    Text(
+        text,
+        modifier = Modifier.settingCard().fillMaxWidth().padding(16.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 @Composable
@@ -241,17 +226,14 @@ fun SettingItem(
 
     // On a coloured surface the row keeps that colour; anywhere else it is a card, as in Escale's settings.
     val card = if(textColor == MaterialTheme.colorScheme.onSurface) {
-        Modifier
-            .padding(horizontal = 12.dp, vertical = 1.dp)
-            .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.surfaceBright)
+        Modifier.settingCard()
     } else Modifier
 
     Row(
         modifier = modifier
             .then(card)
             .fillMaxWidth()
-            .defaultMinSize(0.dp, if(compact) { 48.dp } else { 64.dp })
+            .defaultMinSize(0.dp, if(compact) { 48.dp } else { 56.dp })
             .let {
                 if(onClick != null && onSubmenuNavigate == null) {
                     it.clickable(enabled = !disabled, onClick = {
@@ -272,22 +254,15 @@ fun SettingItem(
             .height(intrinsicSize = IntrinsicSize.Min),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(Modifier.weight(1.0f).fillMaxHeight().padding(0.dp, 4.dp)) {
-            Spacer(Modifier.width(4.dp))
+        Row(Modifier.weight(1.0f).fillMaxHeight().padding(0.dp, 8.dp)) {
             Spacer(Modifier.width(16.dp))
-            Column(
-                modifier = Modifier
-                    .width(48.dp)
-                    .align(Alignment.CenterVertically)
-            ) {
-                Box(modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                    if (icon != null) {
-                        icon()
-                    }
-                }
-            }
 
-            Spacer(Modifier.width(12.dp))
+            if (icon != null) {
+                Box(Modifier.widthIn(min = 24.dp).align(Alignment.CenterVertically), contentAlignment = Alignment.Center) {
+                    icon()
+                }
+                Spacer(Modifier.width(16.dp))
+            }
 
             Row(
                 modifier = Modifier
@@ -301,7 +276,7 @@ fun SettingItem(
                         }
                     )
             ) {
-                SpacedColumn(4.dp) {
+                Column {
                     Text(
                         title,
                         style = MaterialTheme.typography.titleMedium,
@@ -313,7 +288,9 @@ fun SettingItem(
                         Text(
                             subtitle,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = subTextColor
+                            color = subTextColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     } else if (subcontent != null) {
                         subcontent()
@@ -325,11 +302,11 @@ fun SettingItem(
 
         if(onSubmenuNavigate != null) {
             VerticalDivider(
-                Modifier.height(64.dp),
-                color = MaterialTheme.colorScheme.outline
+                Modifier.height(32.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
             )
         } else {
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(8.dp))
         }
 
         Row(Modifier.let {
@@ -348,8 +325,7 @@ fun SettingItem(
                 content()
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(16.dp))
         }
     }
 }
@@ -469,7 +445,7 @@ fun<T> SettingRadio(
     subcontent: List<@Composable () -> Unit>? = null,
 ) {
     ScreenTitle(title, showBack = false)
-    Column {
+    SettingsGroup {
         options.zip(optionNames).forEachIndexed { i, it ->
             SettingItem(title = it.second, onClick = { setting.setValue(it.first) }, icon = {
                 RadioButton(selected = setting.value == it.first, onClick = null)
@@ -494,7 +470,6 @@ fun<T: Number> SettingSliderForDataStoreItem(
     indicator: (T) -> String = { it.toString() },
     hardRange: ClosedFloatingPointRange<Float> = range,
     power: Float = 1.0f,
-    subtitle: String? = null,
     steps: Int = 0,
 ) {
     val context = LocalContext.current
@@ -523,12 +498,15 @@ fun<T: Number> SettingSliderForDataStoreItem(
         if(isTextFieldVisible) focusRequester.requestFocus()
     }
 
-    Column {
-        ScreenTitle(title, showBack = false)
-        if(subtitle != null) {
-            Text(subtitle, style = Typography.Body.MediumMl, modifier = Modifier.padding(12.dp, 0.dp))
-        }
-        Row(modifier = Modifier.padding(16.dp, 0.dp)) {
+    Column(Modifier.settingCard().padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 4.dp)) {
+        Row(verticalAlignment = CenterVertically) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1.0f)
+            )
+            Spacer(Modifier.width(16.dp))
             if (isTextFieldVisible) {
                 val apply = {
                     if(isTextFieldVisible) {
@@ -551,8 +529,7 @@ fun<T: Number> SettingSliderForDataStoreItem(
                     value = textFieldValue,
                     onValueChange = { textFieldValue = it },
                     modifier = Modifier
-                        .weight(0.33f)
-                        .align(CenterVertically)
+                        .width(96.dp)
                         .focusRequester(focusRequester)
                         .onFocusChanged {
                             if (it.isFocused) hasTextFieldFocusedYet = true
@@ -565,33 +542,30 @@ fun<T: Number> SettingSliderForDataStoreItem(
                         }
                     ),
                     singleLine = true,
-                    textStyle = Typography.SmallMl.copy(color = MaterialTheme.colorScheme.onBackground),
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.End),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary)
                 )
             } else {
                 Text(
                     text = indicator(value),
-                    modifier = Modifier
-                        .weight(0.33f)
-                        .align(Alignment.CenterVertically)
-                        .clickable {
-                            hasTextFieldFocusedYet = false
-                            isTextFieldVisible = true
-                        },
-                    style = Typography.SmallMl
+                    modifier = Modifier.clickable {
+                        hasTextFieldFocusedYet = false
+                        isTextFieldVisible = true
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Slider(
-                value = virtualValue,
-                onValueChange = {
-                    virtualValue = it
-                    setValue(transform(it.pow(power))) },
-                valueRange = range.start.pow(1.0f / power) .. range.endInclusive.pow(1.0f / power),
-                enabled = !isTextFieldVisible,
-                modifier = Modifier.weight(1.0f),
-                steps = steps
-            )
         }
+        Slider(
+            value = virtualValue,
+            onValueChange = {
+                virtualValue = it
+                setValue(transform(it.pow(power))) },
+            valueRange = range.start.pow(1.0f / power) .. range.endInclusive.pow(1.0f / power),
+            enabled = !isTextFieldVisible,
+            steps = steps
+        )
     }
 }
 
@@ -606,7 +580,6 @@ fun<T: Number> SettingSlider(
     indicator: (T) -> String = { it.toString() },
     hardRange: ClosedFloatingPointRange<Float> = range,
     power: Float = 1.0f,
-    subtitle: String? = null,
     steps: Int = 0
 ) {
     SettingSliderForDataStoreItem(
@@ -618,7 +591,6 @@ fun<T: Number> SettingSlider(
         indicator = indicator,
         hardRange = hardRange,
         power = power,
-        subtitle = subtitle,
         steps = steps
     )
 }
@@ -633,7 +605,6 @@ fun SettingSliderSharedPrefsInt(
     indicator: (Int) -> String = { it.toString() },
     hardRange: ClosedFloatingPointRange<Float> = range,
     power: Float = 1.0f,
-    subtitle: String? = null,
     steps: Int = 0
 ) {
     SettingSliderForDataStoreItem(
@@ -645,7 +616,6 @@ fun SettingSliderSharedPrefsInt(
         indicator = indicator,
         hardRange = hardRange,
         power = power,
-        subtitle = subtitle,
         steps = steps
     )
 }
@@ -693,34 +663,11 @@ fun NavigationItem(title: String, style: NavigationItemStyle, navigate: () -> Un
         subtitle = subtitle,
         onClick = navigate,
         compact = compact,
-        icon = {
-            icon?.let {
-                val iconColor = when(style) {
-                    NavigationItemStyle.HomePrimary,
-                    NavigationItemStyle.HomeSecondary,
-                    NavigationItemStyle.HomeTertiary -> MaterialTheme.colorScheme.primary
-
-                    NavigationItemStyle.MiscNoArrow,
-                    NavigationItemStyle.Mail,
-                    NavigationItemStyle.ExternalLink,
-                    NavigationItemStyle.Misc -> LocalContentColor.current.copy(alpha = 0.75f)
-                }
-
-                Canvas(modifier = Modifier.size(48.dp)) {
-                    translate(
-                        left = this.size.width / 2.0f - icon.intrinsicSize.width / 2.0f,
-                        top = this.size.height / 2.0f - icon.intrinsicSize.height / 2.0f
-                    ) {
-                        with(icon) {
-                            draw(icon.intrinsicSize, colorFilter = ColorFilter.tint(iconColor))
-                        }
-                    }
-                }
-            }
+        icon = icon?.let {
+            { Icon(it, contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary) }
         }
     ) {
         when(style) {
-            NavigationItemStyle.Misc -> Icon(Icons.Default.ArrowForward, contentDescription = null)
             NavigationItemStyle.Mail -> Icon(Icons.Default.Send, contentDescription = null)
             NavigationItemStyle.ExternalLink -> Icon(painterResource(R.drawable.external_link), contentDescription = null)
             else -> {}
@@ -753,68 +700,6 @@ fun SettingTextField(title: String, placeholder: String, field: SettingsKey<Stri
             .padding(8.dp, 4.dp),
     )
 }
-
-/*
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun<T> DropDownPicker(
-    label: String,
-    options: List<T>,
-    selection: T?,
-    onSet: (T) -> Unit,
-    getDisplayName: (T) -> String,
-    modifier: Modifier = Modifier
-) {
-    var expanded by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = {
-            expanded = !expanded
-        },
-        modifier = modifier
-    ) {
-        TextField(
-            readOnly = true,
-            value = selection?.let(getDisplayName) ?: "None",
-            onValueChange = { },
-            label = if (label.isNotBlank()) {
-                { Text(label) }
-            } else {
-                null
-            },
-            trailingIcon = {
-                ExposedDropdownMenuDefaults.TrailingIcon(
-                    expanded = expanded
-                )
-            },
-            colors = ExposedDropdownMenuDefaults.textFieldColors(
-                focusedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                focusedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                focusedIndicatorColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                focusedTrailingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
-            modifier = Modifier.menuAnchor()
-        )
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = {
-                expanded = false
-            }
-        ) {
-            options.forEach { selectionOption ->
-                DropdownMenuItem(
-                    text = {
-                        Text(getDisplayName(selectionOption))
-                    },
-                    onClick = {
-                        onSet(selectionOption)
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
-}*/
 
 @Composable
 fun CollapsibleSection(title: String, modifier: Modifier = Modifier, section: @Composable ColumnScope.() -> Unit) {
@@ -968,15 +853,47 @@ fun<T> DropDownPickerSettingItem(
     modifier: Modifier = Modifier,
     icon: @Composable (() -> Unit)? = null,
 ) {
+    var open by remember { mutableStateOf(false) }
+
     SettingItem(
         title = label,
+        subtitle = selection?.let(getDisplayName),
+        onClick = { open = true },
         icon = icon,
-        subcontent = {
-            DropDownPicker(options, selection, onSet, getDisplayName)
-        },
         modifier = modifier
-    ) {
+    ) { }
 
+    if(open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(label) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    options.forEach {
+                        Row(
+                            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).selectable(
+                                selected = it == selection,
+                                role = Role.RadioButton,
+                                onClick = {
+                                    onSet(it)
+                                    open = false
+                                }
+                            ).heightIn(min = 48.dp),
+                            verticalAlignment = CenterVertically
+                        ) {
+                            RadioButton(selected = it == selection, onClick = null)
+                            Spacer(Modifier.width(16.dp))
+                            Text(getDisplayName(it), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { open = false }) {
+                    Text(stringResource(R.string.language_settings_remove_language_cancel_button))
+                }
+            }
+        )
     }
 }
 
@@ -991,48 +908,5 @@ fun RotatingChevronIcon(isExpanded: Boolean, modifier: Modifier = Modifier, tint
         contentDescription = null,
         modifier = modifier.rotate(rotation),
         tint = tint
-    )
-}
-
-@Composable
-fun PrimarySettingToggleDataStoreItem(
-    title: String,
-    dataStoreItem: DataStoreItem<Boolean>,
-) {
-    val (enabled, setValue) = dataStoreItem
-
-    Box(Modifier.padding(24.dp)) {
-        Surface(
-            shape = rounded(48.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.clearAndSetSemantics {
-                this.text = AnnotatedString(title)
-                this.role = Role.Switch
-                this.toggleableState = ToggleableState(enabled)
-            },
-            onClick = {
-                setValue(!enabled)
-            }
-        ) {
-            Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    title,
-                    style = Typography.Heading.RegularMl,
-                    modifier = Modifier.heightIn(min = 24.dp)
-                )
-                Spacer(Modifier.weight(1.0f))
-
-                Switch(checked = enabled, onCheckedChange = null)
-            }
-        }
-    }
-}
-
-@Preview
-@Composable
-fun PreviewPrimarySetting() {
-    PrimarySettingToggleDataStoreItem(
-        "Enable",
-        dataStoreItem = DataStoreItem(false, { error("") })
     )
 }

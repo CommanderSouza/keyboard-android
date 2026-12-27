@@ -9,27 +9,18 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -38,11 +29,9 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -51,7 +40,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalTextInputService
 import androidx.compose.ui.res.booleanResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -62,10 +50,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.input.ImeOptions
 import androidx.compose.ui.text.input.PlatformImeOptions
@@ -84,7 +69,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.delay
 import org.futo.inputmethod.accessibility.AccessibilityUtils
-import org.futo.inputmethod.engine.IMESettingsMenu
 import org.futo.inputmethod.latin.HideKeyboardWhenHardKeyboardConnected
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.settings.LongPressKey
@@ -100,7 +84,6 @@ import org.futo.inputmethod.latin.uix.AndroidTextInput
 import org.futo.inputmethod.latin.uix.BasicThemeProvider
 import org.futo.inputmethod.latin.uix.KeyHintsSetting
 import org.futo.inputmethod.latin.uix.LocalKeyboardScheme
-import org.futo.inputmethod.latin.uix.SHOW_EMOJI_SUGGESTIONS
 import org.futo.inputmethod.latin.uix.SettingsKey
 import org.futo.inputmethod.latin.uix.getSettingBlocking
 import org.futo.inputmethod.latin.uix.setSettingBlocking
@@ -109,7 +92,11 @@ import org.futo.inputmethod.latin.uix.settings.DataStoreItem
 import org.futo.inputmethod.latin.uix.settings.DropDownPickerSettingItem
 import org.futo.inputmethod.latin.uix.settings.LocalSharedPrefsCache
 import org.futo.inputmethod.latin.uix.settings.NavigationItemStyle
-import org.futo.inputmethod.latin.uix.settings.PrimarySettingToggleDataStoreItem
+import org.futo.inputmethod.latin.uix.settings.NavigationItem
+import org.futo.inputmethod.latin.uix.settings.SettingsGap
+import org.futo.inputmethod.latin.uix.settings.SettingsGroup
+import org.futo.inputmethod.latin.uix.settings.userSettingGap
+import org.futo.inputmethod.latin.uix.settings.userSettingTitle
 import org.futo.inputmethod.latin.uix.settings.ScreenTitle
 import org.futo.inputmethod.latin.uix.settings.ScrollableList
 import org.futo.inputmethod.latin.uix.settings.SettingItem
@@ -126,11 +113,9 @@ import org.futo.inputmethod.latin.uix.settings.render
 import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.settings.useSharedPrefsBool
 import org.futo.inputmethod.latin.uix.settings.useSharedPrefsInt
-import org.futo.inputmethod.latin.uix.settings.userSettingDecorationOnly
 import org.futo.inputmethod.latin.uix.settings.userSettingNavigationItem
 import org.futo.inputmethod.latin.uix.settings.userSettingToggleDataStore
 import org.futo.inputmethod.latin.uix.settings.userSettingToggleSharedPrefs
-import org.futo.inputmethod.latin.uix.theme.Typography
 import org.futo.inputmethod.v2keyboard.KeyboardSettings
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
@@ -202,37 +187,8 @@ fun ResizeScreen(navController: NavHostController = rememberNavController()) {
         ScrollableList {
             ScreenTitle(stringResource(R.string.size_settings_title), showBack = true, navController)
 
-            PaymentSurface(
-                isPrimary = false,
-            ) {
-                PaymentSurfaceHeading(title = stringResource(R.string.settings_tip))
-
-                Text(
-                    buildAnnotatedString {
-                        append(stringResource(R.string.size_settings_keyboard_modes_tip))
-                        append(" ")
-                        appendInlineContent("icon")
-                        appendLine()
-                        append(stringResource(R.string.size_settings_keyboard_modes_portrait_landscape_tip))
-                        appendLine()
-                        append(stringResource(R.string.size_settings_resize_tip))
-                    },
-                    style = Typography.Body.MediumMl,
-                    color = LocalContentColor.current,
-                    inlineContent = mapOf(
-                        "icon" to InlineTextContent(
-                            Placeholder(
-                                width = with(LocalDensity.current) { 24.dp.toPx().toSp() },
-                                height = with(LocalDensity.current) { 24.dp.toPx().toSp() },
-                                placeholderVerticalAlign = PlaceholderVerticalAlign.Center
-                            )
-                        ){
-                            Icon(painterResource(R.drawable.keyboard_gear), contentDescription = null)
-                        }
-                    ))
-            }
-
-            Spacer(Modifier.height(8.dp))
+            SettingsGroup { Tip(stringResource(R.string.size_settings_resize_tip)) }
+            SettingsGap()
             ResizeMenuLite.render(showTitle = false)
 
             AndroidTextInput(allowPredictions = false, customOptions = setOf("org.futo.inputmethod.latin.ResizeMode"), autoshow = false)
@@ -386,7 +342,6 @@ private fun DraggableSettingItem(idx: Int, item: LongPressKey, moveItem: (LongPr
             .let { modifier ->
                 if (!dragging.value) {
                     modifier
-                        .background(LocalKeyboardScheme.current.surfaceTint.copy(alpha = if(idx % 2 == 0) 0.02f else 0.06f))
                 } else {
                     modifier
                         .zIndex(10.0f)
@@ -399,10 +354,6 @@ private fun DraggableSettingItem(idx: Int, item: LongPressKey, moveItem: (LongPr
                                 else it
                             }
                         }
-                        .background(
-                            LocalKeyboardScheme.current.surfaceTint.copy(alpha = 0.2f)
-                                .compositeOver(LocalKeyboardScheme.current.background)
-                        )
                 }
             }
     ) {
@@ -416,21 +367,6 @@ private fun DraggableSettingItem(idx: Int, item: LongPressKey, moveItem: (LongPr
 @Composable
 private fun LongPressKeyLayoutEditor(context: Context, setting: DataStoreItem<String>) {
     val resources = LocalResources.current
-    Row(Modifier.padding(16.dp)) {
-        Text(stringResource(R.string.morekey_settings_layout), style = Typography.Heading.Medium, modifier = Modifier
-            .align(CenterVertically)
-            .weight(1.0f))
-
-        Spacer(Modifier.width(4.dp))
-
-        Button(onClick = {
-            setting.setValue(LongPressKeyLayoutSetting.default)
-        }) {
-            Text(stringResource(R.string.morekey_settings_reset))
-        }
-    }
-
-
     val dragIcon: @Composable () -> Unit = {
         Icon(Icons.Default.Menu, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f))
     }
@@ -470,11 +406,7 @@ private fun LongPressKeyLayoutEditor(context: Context, setting: DataStoreItem<St
     }
 
     if(items.isNotEmpty()) {
-        Text(
-            stringResource(R.string.morekey_settings_active),
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
-        )
+        ScreenTitle(stringResource(R.string.morekey_settings_active))
         Column(Modifier.semantics {
             collectionInfo = CollectionInfo(
                 rowCount = items.size,
@@ -499,11 +431,7 @@ private fun LongPressKeyLayoutEditor(context: Context, setting: DataStoreItem<St
 
     val inactiveEntries = LongPressKey.entries.filter { !items.contains(it) }
     if(inactiveEntries.isNotEmpty()) {
-        Text(
-            stringResource(R.string.morekey_settings_inactive),
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
-        )
+        ScreenTitle(stringResource(R.string.morekey_settings_inactive))
         Column(Modifier.semantics {
             collectionInfo = CollectionInfo(
                 rowCount = inactiveEntries.size,
@@ -536,65 +464,50 @@ private fun LongPressKeyLayoutEditor(context: Context, setting: DataStoreItem<St
     }
 }
 
+/** What holding or swiping a key does. */
 val LongPressMenu = UserSettingsMenu(
-    title = R.string.morekey_settings_keys,
+    title = R.string.gesture_settings_title,
     navPath = "longPress", registerNavPath = true,
     settings = listOf(
+        userSettingTitle(R.string.morekey_settings_keys),
+
         userSettingToggleDataStore(
             title = R.string.morekey_settings_show_hints,
             subtitle = R.string.morekey_settings_show_hints_subtitle,
             setting = KeyHintsSetting
         ).copy(searchTags = R.string.morekey_settings_show_hints_tags),
 
-        userSettingDecorationOnly {
-            ScreenTitle(stringResource(R.string.morekey_settings_backspace_title))
-        },
+        userSettingToggleSharedPrefs(
+            title = R.string.keyboard_settings_period_key,
+            subtitle = R.string.keyboard_settings_period_key_subtitle2,
+            key = Settings.PREF_ENABLE_ALT_PERIOD_KEY,
+            default = {false},
+        ),
 
-        UserSetting(name = R.string.morekey_settings_backspace_hold_delete_words) {
-            val oldSetting = useSharedPrefsInt(
-                key = Settings.PREF_BACKSPACE_MODE,
-                default = Settings.BACKSPACE_MODE_CHARACTERS
-            )
+        userSettingNavigationItem(
+            title = R.string.morekey_settings_layout,
+            style = NavigationItemStyle.Misc,
+            navigateTo = "longPressOrder"
+        ),
 
-            val setting = useSharedPrefsInt(
-                key = Settings.PREF_BACKSPACE_MODE_HOLD,
-                default = oldSetting.value
-            )
-
-            SettingToggleRaw(
-                title = stringResource(R.string.morekey_settings_backspace_hold_delete_words),
-                enabled = setting.value == Settings.BACKSPACE_MODE_WORDS,
-                setValue = { to ->
-                    setting.setValue(if(to) Settings.BACKSPACE_MODE_WORDS else Settings.BACKSPACE_MODE_CHARACTERS)
-                }
-            )
-        },
-
-        UserSetting(name = R.string.morekey_settings_backspace_swipe_to_delete) {
-            val setting = useSharedPrefsInt(
-                key = Settings.PREF_BACKSPACE_MODE,
-                default = Settings.BACKSPACE_MODE_CHARACTERS
-            )
-
-            val deleteModes = mapOf(
-                Settings.BACKSPACE_MODE_OFF to stringResource(R.string.morekey_settings_backspace_swipe_to_delete_off),
-                Settings.BACKSPACE_MODE_CHARACTERS to stringResource(R.string.morekey_settings_backspace_swipe_to_delete_characters),
-                Settings.BACKSPACE_MODE_WORDS to stringResource(R.string.morekey_settings_backspace_swipe_to_delete_words),
-            )
-
-            DropDownPickerSettingItem(
-                label = stringResource(R.string.morekey_settings_backspace_swipe_to_delete),
-                options = deleteModes.keys.toList(),
-                selection = setting.value,
-                onSet = { setting.setValue(it) },
-                getDisplayName = { deleteModes[it] ?: "?" },
+        UserSetting(
+            name = R.string.morekey_settings_duration,
+            subtitle = R.string.morekey_settings_duration_subtitle,
+        ) {
+            val resources = LocalResources.current
+            SettingSliderSharedPrefsInt(
+                title = stringResource(R.string.morekey_settings_duration),
+                key = Settings.PREF_KEY_LONGPRESS_TIMEOUT,
+                default = 300,
+                range = 100.0f..700.0f,
+                hardRange = 25.0f..1200.0f,
+                transform = { it.roundToInt() },
+                indicator = { resources.getString(R.string.abbreviation_unit_milliseconds, "$it") },
+                steps = 23
             )
         },
 
-
-        userSettingDecorationOnly {
-            ScreenTitle(stringResource(R.string.morekey_settings_spacebar_title))
-        },
+        userSettingTitle(R.string.morekey_settings_spacebar_title),
 
         UserSetting(name = R.string.morekey_settings_spacebar_swipe_shortcut) {
             val setting = useSharedPrefsInt(
@@ -637,35 +550,68 @@ val LongPressMenu = UserSettingsMenu(
             )
         },
 
-        // TODO: Might not work well for showing up in search
-        UserSetting(name = R.string.morekey_settings_layout) {
-            val context = LocalContext.current
-            val setting = useDataStore(LongPressKeyLayoutSetting)
-            LongPressKeyLayoutEditor(
-                context = context,
-                setting = setting,
+        userSettingTitle(R.string.morekey_settings_backspace_title),
+
+        UserSetting(name = R.string.morekey_settings_backspace_swipe_to_delete) {
+            val setting = useSharedPrefsInt(
+                key = Settings.PREF_BACKSPACE_MODE,
+                default = Settings.BACKSPACE_MODE_CHARACTERS
+            )
+
+            val deleteModes = mapOf(
+                Settings.BACKSPACE_MODE_OFF to stringResource(R.string.morekey_settings_backspace_swipe_to_delete_off),
+                Settings.BACKSPACE_MODE_CHARACTERS to stringResource(R.string.morekey_settings_backspace_swipe_to_delete_characters),
+                Settings.BACKSPACE_MODE_WORDS to stringResource(R.string.morekey_settings_backspace_swipe_to_delete_words),
+            )
+
+            DropDownPickerSettingItem(
+                label = stringResource(R.string.morekey_settings_backspace_swipe_to_delete),
+                options = deleteModes.keys.toList(),
+                selection = setting.value,
+                onSet = { setting.setValue(it) },
+                getDisplayName = { deleteModes[it] ?: "?" },
             )
         },
 
-        UserSetting(
-            name = R.string.morekey_settings_duration,
-            subtitle = R.string.morekey_settings_duration_subtitle,
-        ) {
-            val resources = LocalResources.current
-            SettingSliderSharedPrefsInt(
-                title = stringResource(R.string.morekey_settings_duration),
-                subtitle = stringResource(R.string.morekey_settings_duration_subtitle),
-                key = Settings.PREF_KEY_LONGPRESS_TIMEOUT,
-                default = 300,
-                range = 100.0f..700.0f,
-                hardRange = 25.0f..1200.0f,
-                transform = { it.roundToInt() },
-                indicator = { resources.getString(R.string.abbreviation_unit_milliseconds, "$it") },
-                steps = 23
+        UserSetting(name = R.string.morekey_settings_backspace_hold_delete_words) {
+            val oldSetting = useSharedPrefsInt(
+                key = Settings.PREF_BACKSPACE_MODE,
+                default = Settings.BACKSPACE_MODE_CHARACTERS
             )
-        },
+
+            val setting = useSharedPrefsInt(
+                key = Settings.PREF_BACKSPACE_MODE_HOLD,
+                default = oldSetting.value
+            )
+
+            SettingToggleRaw(
+                title = stringResource(R.string.morekey_settings_backspace_hold_delete_words),
+                enabled = setting.value == Settings.BACKSPACE_MODE_WORDS,
+                setValue = { to ->
+                    setting.setValue(if(to) Settings.BACKSPACE_MODE_WORDS else Settings.BACKSPACE_MODE_CHARACTERS)
+                }
+            )
+        }
     )
 )
+
+@Composable
+fun LongPressOrderScreen(navController: NavHostController) {
+    val setting = useDataStore(LongPressKeyLayoutSetting)
+    ScrollableList {
+        ScreenTitle(stringResource(R.string.morekey_settings_layout), showBack = true, navController)
+        LongPressKeyLayoutEditor(context = LocalContext.current, setting = setting)
+        SettingsGap()
+        SettingsGroup {
+            NavigationItem(
+                title = stringResource(R.string.morekey_settings_reset),
+                style = NavigationItemStyle.MiscNoArrow,
+                navigate = { setting.setValue(LongPressKeyLayoutSetting.default) }
+            )
+        }
+        BottomSpacer()
+    }
+}
 
 @Composable
 private fun AutoSpacesSetting() {
@@ -685,9 +631,6 @@ private fun AutoSpacesSetting() {
         },
         getDisplayName = {
             autoSpaceModes[it] ?: "?"
-        },
-        icon = {
-            Icon(painterResource(R.drawable.space), contentDescription = null)
         }
     )
 }
@@ -696,12 +639,11 @@ val NumberRowSettingMenu = UserSettingsMenu(
     title = R.string.keyboard_settings_number_row_title,
     navPath = "numberRow", registerNavPath = true,
     settings = listOf(
-        userSettingDecorationOnly {
-            PrimarySettingToggleDataStoreItem(
-                stringResource(R.string.keyboard_settings_show_number_row),
-                useSharedPrefsBool(Settings.PREF_ENABLE_NUMBER_ROW, false)
-            )
-        },
+        userSettingToggleSharedPrefs(
+            title = R.string.keyboard_settings_show_number_row,
+            key = Settings.PREF_ENABLE_NUMBER_ROW,
+            default = {false}
+        ).copy(appearsInSearch = false),
 
         userSettingToggleSharedPrefs(
             R.string.keyboard_settings_number_row_dont_use_script_digits,
@@ -711,7 +653,7 @@ val NumberRowSettingMenu = UserSettingsMenu(
             useSharedPrefsBool(Settings.PREF_ENABLE_NUMBER_ROW, false).value
         }),
 
-        UserSetting(name = R.string.keyboard_settings_number_row_style, visibilityCheck = {
+        UserSetting(name = R.string.keyboard_settings_number_row_style, standalone = true, visibilityCheck = {
             useSharedPrefsBool(Settings.PREF_ENABLE_NUMBER_ROW, false).value
         }) {
             val context = LocalContext.current
@@ -791,6 +733,7 @@ val NumberRowSettingMenu = UserSettingsMenu(
     )
 )
 
+/** How the keyboard looks and feels. */
 val KeyboardSettingsMenu = UserSettingsMenu(
     title = R.string.keyboard_settings_title,
     navPath = "keyboard", registerNavPath = true,
@@ -799,121 +742,51 @@ val KeyboardSettingsMenu = UserSettingsMenu(
             title = R.string.size_settings_title,
             subtitle = R.string.size_settings_subtitle2,
             style = NavigationItemStyle.Misc,
-            navigateTo = "resize",
-            icon = R.drawable.maximize
+            navigateTo = "resize"
         ),
+
         userSettingToggleSharedPrefs(
             title = R.string.keyboard_settings_show_number_row,
             subtitle = R.string.keyboard_settings_show_number_row_subtitle,
             key = Settings.PREF_ENABLE_NUMBER_ROW,
             default = {false},
-            icon = { Text("123", style = Typography.Body.MediumMl, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
-                modifier = Modifier.clearAndSetSemantics{}) },
             submenu = NumberRowSettingMenu.navPath
         ),
+
         userSettingToggleSharedPrefs(
             title = R.string.keyboard_settings_show_arrow_row,
             subtitle = R.string.keyboard_settings_show_arrow_row_subtitle,
             key = Settings.PREF_ENABLE_ARROW_ROW,
-            default = {false},
-            icon = {
-                Icon(painterResource(id = R.drawable.direction_arrows), contentDescription = null)
-            }
+            default = {false}
         ),
-        userSettingNavigationItem(
-            title = R.string.morekey_settings_title,
-            subtitle = R.string.morekey_settings_subtitle,
-            style = NavigationItemStyle.Misc,
-            navigateTo = "longPress",
-            icon = R.drawable.arrow_up
-        ),
+
         userSettingToggleDataStore(
             title = R.string.keyboard_settings_show_suggestion_row,
             subtitle = R.string.keyboard_settings_show_suggestion_row_subtitle,
-            setting = ActionBarDisplayedSetting,
-            icon = {
-                Icon(painterResource(id = R.drawable.more_horizontal), contentDescription = null)
-            }
+            setting = ActionBarDisplayedSetting
         ),
-        userSettingToggleDataStore(
-            title = R.string.keyboard_settings_inline_autofill,
-            subtitle = R.string.keyboard_settings_inline_autofill_subtitle,
-            setting = InlineAutofillSetting
-        ),
-        userSettingToggleSharedPrefs(
-            title = R.string.keyboard_settings_period_key,
-            subtitle = R.string.keyboard_settings_period_key_subtitle2,
-            key = Settings.PREF_ENABLE_ALT_PERIOD_KEY,
-            default = {false},
-        ),
-        userSettingToggleDataStore(
-            title = R.string.keyboard_settings_hide_when_hardware_keyboard_is_connected,
-            setting = HideKeyboardWhenHardKeyboardConnected
-        )
-    )
-)
 
-val TypingSettingsMenu = UserSettingsMenu(
-    title = R.string.typing_settings_title,
-    navPath = "typing", registerNavPath = true,
-    settings = listOf(
-        UserSetting(
-            name = R.string.typing_settings_auto_space_mode,
-            component = {
-                AutoSpacesSetting()
-            }
-        ),
-        userSettingToggleDataStore(
-            title = R.string.typing_settings_suggest_emojis,
-            subtitle = R.string.typing_settings_suggest_emojis_subtitle,
-            setting = SHOW_EMOJI_SUGGESTIONS,
-            icon = {
-                Icon(painterResource(id = R.drawable.smile), contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f))
-            }
-        ),
-        userSettingToggleSharedPrefs(
-            title = R.string.auto_cap,
-            subtitle = R.string.auto_cap_summary,
-            key = Settings.PREF_AUTO_CAP,
-            default = {true},
-            icon = {
-                Text("Aa", style = Typography.Body.MediumMl, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f))
-            }
-        ),
-        userSettingToggleSharedPrefs(
-            title = R.string.use_double_space_period,
-            subtitle = R.string.use_double_space_period_summary,
-            key = Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD,
-            default = {true},
-            icon = {
-                Text(".", style = Typography.Body.MediumMl, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f))
-            }
-        ),
-        userSettingToggleSharedPrefs(
-            title = R.string.typing_settings_delete_pasted_text_on_backspace,
-            key = Settings.PREF_BACKSPACE_DELETE_INSERTED_TEXT,
-            default = {true}
-        ),
-        userSettingToggleSharedPrefs(
-            title = R.string.typing_settings_revert_correction_on_backspace,
-            key = Settings.PREF_BACKSPACE_UNDO_AUTOCORRECT,
-            default = {true}
-        ),
+        userSettingGap,
+
         userSettingToggleDataStore(
             title = R.string.theme_settings_key_borders,
             setting = KeyBordersSetting
         ),
+
         userSettingToggleSharedPrefs(
             title = R.string.popup_on_keypress,
             key = Settings.PREF_POPUP_ON,
             default = {booleanResource(R.bool.config_default_key_preview_popup)}
         ),
+
+        userSettingGap,
+
         userSettingToggleSharedPrefs(
             title = R.string.vibrate_on_keypress,
             key = Settings.PREF_VIBRATE_ON,
             default = {booleanResource(R.bool.config_default_vibration_enabled)}
         ),
+
         UserSetting(
             name = R.string.typing_settings_vibration_strength,
             visibilityCheck = {
@@ -923,7 +796,6 @@ val TypingSettingsMenu = UserSettingsMenu(
                 )
             },
             component = {
-                val context = LocalContext.current
                 val resources = LocalResources.current
                 SyncDataStoreToPreferencesInt(vibrationDurationSetting, PREF_VIBRATION_DURATION_SETTINGS)
 
@@ -943,11 +815,13 @@ val TypingSettingsMenu = UserSettingsMenu(
                 )
             }
         ),
+
         userSettingToggleSharedPrefs(
             title = R.string.sound_on_keypress,
             key = Settings.PREF_SOUND_ON,
             default = {booleanResource(R.bool.config_default_sound_enabled)}
         ),
+
         UserSetting(
             name = R.string.typing_settings_keypress_sound_volume,
             visibilityCheck = {
@@ -963,7 +837,6 @@ val TypingSettingsMenu = UserSettingsMenu(
 
                 val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
                 val value = remember { mutableFloatStateOf(0.0f) }
-                val ringerMode = remember { mutableStateOf(audioManager.getRingerMode() == AudioManager.RINGER_MODE_NORMAL) }
                 val firstPlayback = remember { mutableStateOf(false) }
 
                 LaunchedEffect(value.floatValue) {
@@ -980,22 +853,13 @@ val TypingSettingsMenu = UserSettingsMenu(
                         }
                     }
 
-                    val shouldPlay = audioManager.getRingerMode() == AudioManager.RINGER_MODE_NORMAL
-                    ringerMode.value = shouldPlay
-
-                    if(shouldPlay) {
+                    if(audioManager.getRingerMode() == AudioManager.RINGER_MODE_NORMAL) {
                         audioManager.playSoundEffect(
                             AudioManager.FX_KEYPRESS_STANDARD,
                             volume
                         )
                     }
                 }
-
-                if(!ringerMode.value) {
-                    Tip(stringResource(R.string.typing_settings_keypress_sound_volume_ringer_mode_warning))
-                }
-
-                Tip(stringResource(R.string.typing_settings_keypress_sound_volume_vendor_warning))
 
                 SettingSlider(
                     title = stringResource(R.string.typing_settings_keypress_sound_volume),
@@ -1020,36 +884,55 @@ val TypingSettingsMenu = UserSettingsMenu(
                 )
             }
         ),
+
+        userSettingGap,
+
+        userSettingToggleDataStore(
+            title = R.string.keyboard_settings_hide_when_hardware_keyboard_is_connected,
+            setting = HideKeyboardWhenHardKeyboardConnected
+        )
     )
 )
 
-@Preview(showBackground = true)
-@Composable
-fun KeyboardAndTypingScreen(navController: NavHostController = rememberNavController()) {
-    ScrollableList {
-        if(IMESettingsMenu.visibilityCheck!!()) {
-            ScreenTitle("", showBack = true, navController)
-            IMESettingsMenu.render(showBack = false)
-            ScreenTitle(
-                stringResource(
-                    KeyboardSettingsMenu.title
-                ),
-                showBack = false,
-                navController
-            )
-        } else {
-            ScreenTitle(
-                stringResource(
-                    KeyboardSettingsMenu.title
-                ),
-                showBack = true,
-                navController
-            )
-        }
+val TypingSettingsMenu = UserSettingsMenu(
+    title = R.string.typing_settings_title,
+    navPath = "typing", registerNavPath = true,
+    settings = listOf(
+        userSettingToggleSharedPrefs(
+            title = R.string.auto_correction,
+            subtitle = R.string.auto_correction_summary,
+            key = Settings.PREF_AUTO_CORRECTION,
+            default = {true}
+        ).copy(searchTags = R.string.auto_correction_tags),
 
-        KeyboardSettingsMenu.render(showBack = false, showTitle = false)
-        TypingSettingsMenu.render(showBack = false)
+        userSettingToggleSharedPrefs(
+            title = R.string.typing_settings_revert_correction_on_backspace,
+            key = Settings.PREF_BACKSPACE_UNDO_AUTOCORRECT,
+            default = {true}
+        ),
 
-        BottomSpacer()
-    }
-}
+        userSettingGap,
+
+        userSettingToggleSharedPrefs(
+            title = R.string.auto_cap,
+            subtitle = R.string.auto_cap_summary,
+            key = Settings.PREF_AUTO_CAP,
+            default = {true}
+        ),
+
+        userSettingToggleSharedPrefs(
+            title = R.string.use_double_space_period,
+            subtitle = R.string.use_double_space_period_summary,
+            key = Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD,
+            default = {true}
+        ),
+
+        UserSetting(name = R.string.typing_settings_auto_space_mode) { AutoSpacesSetting() },
+
+        userSettingToggleSharedPrefs(
+            title = R.string.typing_settings_delete_pasted_text_on_backspace,
+            key = Settings.PREF_BACKSPACE_DELETE_INSERTED_TEXT,
+            default = {true}
+        )
+    )
+)

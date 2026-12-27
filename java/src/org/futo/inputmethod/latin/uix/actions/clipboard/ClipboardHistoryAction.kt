@@ -11,7 +11,6 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.collection.LruCache
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -121,6 +120,7 @@ import org.futo.inputmethod.latin.uix.settings.pages.PaymentSurface
 import org.futo.inputmethod.latin.uix.settings.pages.PaymentSurfaceHeading
 import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
+import org.futo.inputmethod.latin.uix.settings.userSettingGap
 import org.futo.inputmethod.latin.uix.settings.userSettingToggleDataStore
 import org.futo.inputmethod.latin.uix.theme.Typography
 import java.io.File
@@ -332,7 +332,6 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
 
     Surface(
         color = if(bitmap != null) Color.Transparent else color,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = mainModifier,
         shape = shape,
     ) {
@@ -1355,7 +1354,6 @@ val ClipboardHistoryAction = Action(
 
                     SettingToggleRaw(
                         title = stringResource(R.string.action_clipboard_manager_settings_save_screenshots),
-                        subtitle = if(enabled) null else stringResource(R.string.action_clipboard_manager_settings_save_screenshots_subtitle),
                         enabled = enabled,
                         setValue = {
                             if(!it) setEnabled(false) else {
@@ -1375,6 +1373,8 @@ val ClipboardHistoryAction = Action(
                 visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) && SupportsAddingScreenshots },
                 appearInSearchIfVisibilityCheckFailed = SupportsAddingScreenshots
             ),
+            userSettingGap,
+
             UserSetting(
                 name = R.string.action_clipboard_manager_settings_maximum_clips,
                 component = {
@@ -1409,12 +1409,13 @@ val ClipboardHistoryAction = Action(
                 component = {
                     SettingToggleDataStore(
                         title = stringResource(R.string.action_clipboard_manager_settings_save_sensitive_clips),
-                        subtitle = stringResource(R.string.action_clipboard_manager_settings_save_sensitive_clips_subtitle),
                         setting = ClipboardHistorySaveSensitive
                     )
                 },
                 visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) }
             ),
+
+            userSettingGap,
 
             userSettingToggleDataStore(
                 title = R.string.action_clipboard_manager_settings_show_pinned_above_others,

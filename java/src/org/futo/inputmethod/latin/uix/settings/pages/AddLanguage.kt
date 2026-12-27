@@ -1,8 +1,6 @@
 package org.futo.inputmethod.latin.uix.settings.pages
 
-import local.escale.theme.rounded
-import android.util.Log
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -113,13 +112,10 @@ fun LayoutPreview(name: String, locale: Locale, onClick: () -> Unit) {
 
     Box(
         Modifier
-            .padding(4.dp)
+            .padding(12.dp, 4.dp)
             .fillMaxWidth()
-            .border(
-                1.dp,
-                MaterialTheme.colorScheme.outlineVariant,
-                rounded(8.dp)
-            )
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceBright)
             .clickable { onClick() }) {
         Column(
             modifier = Modifier
@@ -161,9 +157,9 @@ fun SelectLayoutsScreen(navController: NavHostController = rememberNavController
             LayoutPreview(it, locale) {
                 Subtypes.addLanguage(context, locale, it)
 
-                // Go back to languages
-                for(x in 0 until 3) navController.navigateUp()
-                navController.navigate("languages")
+                // Back to the language, or to the list when it was just added
+                navController.navigateUp()
+                if(navController.currentDestination?.route == "addLanguage") navController.navigateUp()
             }
         }
     }
