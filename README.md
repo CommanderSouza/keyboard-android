@@ -12,7 +12,9 @@ Typing, swiping, predictions, voice input and languages are FUTO's, unchanged. I
 - **One theme.** The colors are the launcher's palette, light or dark with the system, and the keys and buttons have
   its roundness: square at 0. Without Escale, it has the phone's dynamic colors. The theme picker, the theme editor
   and the built-in themes are gone; key borders moved to the typing settings.
-- **Settings** drawn as Escale draws its own.
+- **Settings** drawn as Escale draws its own. There is no launcher icon: open them from Escale's
+  settings, or from Android's own keyboard settings.
+- **Three actions**, one at each end of the suggestion bar and one left of the space bar, each chosen in the settings.
 - **Its own name, icon and app ID**, so it installs beside FUTO Keyboard.
 - **No crash reports or update checks**: both went to FUTO, who should not get them from a fork.
 
