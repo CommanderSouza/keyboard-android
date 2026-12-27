@@ -871,8 +871,8 @@ class UixManager(private val latinIME: LatinIME) {
                         .matchParentSize()
                         .padding(8.dp)) {
                         Surface(
-                            shape = rounded(16.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = rounded(28.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             modifier = Modifier.align(Alignment.Center)
                         ) {
                             Column(modifier = Modifier.padding(16.dp)) {
@@ -881,7 +881,7 @@ class UixManager(private val latinIME: LatinIME) {
                                     style = Typography.Body.Medium
                                 )
 
-                                Row {
+                                Row(Modifier.align(Alignment.End)) {
                                     activeDialogRequest.value?.options?.forEach {
                                         TextButton(
                                             onClick = {

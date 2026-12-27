@@ -71,4 +71,10 @@
     <string name="morekey_settings_layout">Ordem das teclas de toque longo</string>
     <string name="prediction_settings_transformer_advanced_params_transformer_lm_strength">Força do modelo de linguagem</string>
     <string name="file_kind_transformer_model">Modelo de linguagem</string>
+
+    <!-- Clipboard panel -->
+    <string name="clipboard_empty">O que copiar aparece aqui</string>
+    <string name="action_clipboard_manager_enter_your_search">Pesquisar</string>
+    <string name="action_clipboard_manager_error_clipboard_history_disabled_text_v2">Guarda até %1$s itens copiados durante %2$s dias</string>
+    <string name="action_clipboard_manager_enable_clipboard_history_button">Ativar o histórico</string>
 </resources>

@@ -1,5 +1,7 @@
 package org.futo.inputmethod.latin.uix
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
 import android.content.Context
 import android.graphics.Typeface
 import android.net.Uri
@@ -15,20 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.LifecycleCoroutineScope
-import androidx.navigation.NavHostController
 import org.futo.inputmethod.engine.IMEInterface
 import org.futo.inputmethod.latin.LatinIME
-import org.futo.inputmethod.latin.R
-import org.futo.inputmethod.latin.SuggestionBlacklist
-import org.futo.inputmethod.latin.uix.settings.NavigationItem
-import org.futo.inputmethod.latin.uix.settings.NavigationItemStyle
-import org.futo.inputmethod.latin.uix.settings.ScreenTitle
-import org.futo.inputmethod.latin.uix.settings.SettingToggleDataStore
-import org.futo.inputmethod.latin.uix.settings.SettingToggleSharedPrefs
 import org.futo.inputmethod.latin.uix.settings.UserSettingsMenu
 import org.futo.inputmethod.latin.uix.utils.TextContext
 import org.futo.inputmethod.v2keyboard.KeyboardSizingCalculator
@@ -139,7 +131,7 @@ abstract class ActionWindow {
     @Composable
     open fun WindowTitleBar(rowScope: RowScope) {
         with(rowScope) {
-            Text(windowName(), modifier = Modifier.align(Alignment.CenterVertically))
+            Text(windowName(), modifier = Modifier.align(Alignment.CenterVertically).padding(start = 4.dp))
             Spacer(modifier = Modifier.weight(1.0f))
         }
     }

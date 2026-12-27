@@ -1,5 +1,10 @@
 package org.futo.inputmethod.latin.uix.actions.clipboard
 
+import org.futo.inputmethod.latin.uix.LocalKeyboardScheme
+import org.futo.inputmethod.latin.uix.CloseResult
+import org.futo.inputmethod.latin.uix.BarButton
+import org.futo.inputmethod.latin.uix.PanelMessage
+import androidx.compose.foundation.layout.PaddingValues
 import local.escale.theme.rounded
 import android.content.ClipDescription
 import android.content.ClipboardManager
@@ -27,21 +32,15 @@ import androidx.compose.foundation.layout.requiredHeightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -56,8 +55,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -109,15 +106,11 @@ import org.futo.inputmethod.latin.uix.getSettingBlocking
 import org.futo.inputmethod.latin.uix.getUnlockedSetting
 import org.futo.inputmethod.latin.uix.isDirectBootUnlocked
 import org.futo.inputmethod.latin.uix.setSetting
-import org.futo.inputmethod.latin.uix.settings.ScrollableList
 import org.futo.inputmethod.latin.uix.settings.SettingSlider
 import org.futo.inputmethod.latin.uix.settings.SettingToggleDataStore
 import org.futo.inputmethod.latin.uix.settings.SettingToggleRaw
 import org.futo.inputmethod.latin.uix.settings.UserSetting
 import org.futo.inputmethod.latin.uix.settings.UserSettingsMenu
-import org.futo.inputmethod.latin.uix.settings.pages.ParagraphText
-import org.futo.inputmethod.latin.uix.settings.pages.PaymentSurface
-import org.futo.inputmethod.latin.uix.settings.pages.PaymentSurfaceHeading
 import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
 import org.futo.inputmethod.latin.uix.settings.userSettingGap
@@ -266,16 +259,24 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
         }
     }
 
-    val shape = rounded(8.dp)
+    val shape = rounded(12.dp)
 
     val color = if(clipboardEntry.pinned) {
-        MaterialTheme.colorScheme.primaryContainer
+        LocalKeyboardScheme.current.secondaryContainer
     } else {
-        MaterialTheme.colorScheme.surfaceContainer
+        LocalKeyboardScheme.current.keyboardContainer
+    }
+    val onColor = if(clipboardEntry.pinned) {
+        LocalKeyboardScheme.current.onSecondaryContainer
+    } else {
+        LocalKeyboardScheme.current.onKeyboardContainer
     }
 
+    // On a picture the icons need all the contrast they can get
+    val quietColor = if(bitmap != null) onColor else onColor.copy(alpha = 0.6f)
+
     val mainModifier = modifier
-        .padding(2.dp)
+        .clip(shape)
         .combinedClickable(
             interactionSource = remember { MutableInteractionSource() },
             indication = ripple(),
@@ -289,7 +290,6 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
                     .requiredHeightIn(max = maxHeight)
                     .aspectRatio(bitmap.width.toFloat() / bitmap.height.toFloat())
                     .requiredHeightIn(max = maxHeight)
-                    .clip(rounded(8.dp))
                     .drawBehind {
                         val canvasWidth = size.width
                         val canvasHeight = size.height
@@ -332,6 +332,7 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
 
     Surface(
         color = if(bitmap != null) Color.Transparent else color,
+        contentColor = onColor,
         modifier = mainModifier,
         shape = shape,
     ) {
@@ -347,11 +348,7 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
                         } else {
                             stringResource(R.string.action_clipboard_manager_pin_item)
                         },
-                        tint = if(clipboardEntry.pinned) {
-                            contentColorFor(color)
-                        } else {
-                            contentColorFor(color).copy(alpha = 0.5f)
-                        },
+                        tint = if(clipboardEntry.pinned) onColor else quietColor,
                         modifier = Modifier.size(16.dp).rotate(
                             if(clipboardEntry.pinned) { 0f } else { 45f }
                         )
@@ -366,7 +363,7 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
                     Icon(
                         painterResource(id = R.drawable.close),
                         contentDescription = stringResource(R.string.action_clipboard_manager_remove_item),
-                        tint = contentColorFor(color),
+                        tint = quietColor,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -374,10 +371,10 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
 
             if(clipboardEntry.text != null) {
                 val text = remember(clipboardEntry.text) { sanitizeClipboardText(clipboardEntry.text) }
-                Text(text, modifier = Modifier.padding(8.dp, 2.dp), style = Typography.SmallMl)
+                Text(text, modifier = Modifier.padding(horizontal = 12.dp), style = Typography.SmallMl)
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
         }
     }
 }
@@ -1008,7 +1005,6 @@ val ClipboardHistoryAction = Action(
     icon = R.drawable.clipboard_manager,
     name = R.string.action_clipboard_manager_title,
     simplePressImpl = null,
-    canShowKeyboard = true,
     persistentState = { manager ->
         ClipboardHistoryManager(manager.getContext(), manager.getLifecycleScope())
     },
@@ -1035,8 +1031,7 @@ val ClipboardHistoryAction = Action(
                     return
                 }
 
-                Text(windowName(), modifier = Modifier.align(Alignment.CenterVertically))
-                Spacer(modifier = Modifier.weight(1.0f))
+                super.WindowTitleBar(rowScope)
 
                 val resources = LocalResources.current
 
@@ -1046,15 +1041,10 @@ val ClipboardHistoryAction = Action(
                 if(unlocked
                     && !clipboardHistoryManager.clipboardIOFailure.value
                 ) {
-                    IconButton(onClick = {
+                    BarButton(R.drawable.search, stringResource(R.string.action_clipboard_manager_search)) {
                         searching.value = true
-                    }) {
-                        Icon(
-                            Icons.Default.Search,
-                            contentDescription = stringResource(R.string.action_clipboard_manager_search)
-                        )
                     }
-                    IconButton(onClick = {
+                    BarButton(R.drawable.trash, stringResource(R.string.action_clipboard_manager_clear_clipboard)) {
                         val numUnpinnedItems =
                             clipboardHistoryManager.clipboardHistory.count { !it.pinned }
                         if (clipboardHistoryManager.clipboardHistory.isEmpty()) {
@@ -1099,13 +1089,17 @@ val ClipboardHistoryAction = Action(
                                 {}
                             )
                         }
-                    }) {
-                        Icon(
-                            painterResource(id = R.drawable.close),
-                            contentDescription = stringResource(R.string.action_clipboard_manager_clear_clipboard)
-                        )
                     }
                 }
+            }
+
+            /** Back leaves the search first, then the panel. */
+            override fun close(): CloseResult {
+                if(!searching.value) return CloseResult.Default
+                searching.value = false
+                searchText.value = ""
+                manager.forceActionWindowAboveKeyboard(false)
+                return CloseResult.PreventClosing
             }
 
             @Composable
@@ -1115,89 +1109,57 @@ val ClipboardHistoryAction = Action(
                 val resources = LocalResources.current
                 val clipboardHistory = useDataStore(ClipboardHistoryEnabled, blocking = true)
                 if(!unlocked) {
-                    ScrollableList {
-                        PaymentSurface(isPrimary = true) {
-                            PaymentSurfaceHeading(title = stringResource(R.string.action_clipboard_manager_error_device_locked_title))
-
-                            ParagraphText(stringResource(R.string.action_clipboard_manager_error_device_locked_text))
-                        }
-                    }
+                    PanelMessage(R.drawable.clipboard_manager, stringResource(R.string.action_clipboard_manager_error_device_locked_text))
                 } else if(clipboardHistoryManager.clipboardIOFailure.value) {
-                    ScrollableList {
-                        PaymentSurface(isPrimary = true) {
-                            PaymentSurfaceHeading(title = stringResource(R.string.action_clipboard_manager_error_general_title))
-                            ParagraphText(
-                                stringResource(
-                                    R.string.action_clipboard_manager_error_general_text,
-                                    clipboardHistoryManager.clipboardIOFailureReason
-                                ))
-                            Button(onClick = {
+                    PanelMessage(
+                        R.drawable.clipboard_manager,
+                        stringResource(R.string.action_clipboard_manager_error_general_text, clipboardHistoryManager.clipboardIOFailureReason),
+                        listOf(
+                            stringResource(R.string.action_clipboard_manager_inspect_error_via_bugs_action) to {
                                 manager.activateAction(BugViewerAction)
-                            }, modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(R.string.action_clipboard_manager_inspect_error_via_bugs_action))
-                            }
-                            Button(onClick = {
+                            },
+                            stringResource(R.string.action_clipboard_manager_retry_saving_loading) to {
                                 clipboardHistoryManager.saveClipboard()
-                            }, modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(R.string.action_clipboard_manager_retry_saving_loading))
-                            }
-                            Button(onClick = {
-                                    manager.requestDialog(
-                                        resources.getString(R.string.action_clipboard_manager_delete_corrupted_clipboard_text),
-                                        listOf(
-                                            DialogRequestItem(resources.getString(R.string.action_clipboard_manager_cancel_action_button)) {},
-                                            DialogRequestItem(resources.getString(R.string.action_clipboard_manager_delete_corrupted_clipboard_button)) {
-                                                clipboardHistoryManager.clipboardIOFailure.value = false
-                                                clipboardHistory.setValue(false)
-                                                clipboardHistoryManager.deleteClipboard()
-                                            },
-                                        ),
-                                        {}
-                                    )
-
-                                }, modifier = Modifier
-                                    .fillMaxWidth()
-                            ) {
-                                Text(resources.getString(R.string.action_clipboard_manager_delete_corrupted_clipboard_button))
-                            }
-                        }
-                    }
-                } else if(!clipboardHistory.value) {
-                    ScrollableList {
-                        PaymentSurface(isPrimary = true) {
-                            PaymentSurfaceHeading(title = stringResource(R.string.action_clipboard_manager_error_clipboard_history_disabled_title))
-                            ParagraphText(stringResource(R.string.action_clipboard_manager_error_clipboard_history_disabled_text_v2,
-                                    context.getSetting(ClipboardHistoryItemsToKeep),
-                                    (context.getSetting(ClipboardHistoryTimeToKeep) / 24.0f).roundToInt()
+                                Unit
+                            },
+                            stringResource(R.string.action_clipboard_manager_delete_corrupted_clipboard_button) to {
+                                manager.requestDialog(
+                                    resources.getString(R.string.action_clipboard_manager_delete_corrupted_clipboard_text),
+                                    listOf(
+                                        DialogRequestItem(resources.getString(R.string.action_clipboard_manager_cancel_action_button)) {},
+                                        DialogRequestItem(resources.getString(R.string.action_clipboard_manager_delete_corrupted_clipboard_button)) {
+                                            clipboardHistoryManager.clipboardIOFailure.value = false
+                                            clipboardHistory.setValue(false)
+                                            clipboardHistoryManager.deleteClipboard()
+                                        },
+                                    ),
+                                    {}
                                 )
-                            )
-                            Button(onClick = {
-                                    clipboardHistory.setValue(true)
-                                }, modifier = Modifier
-                                    .fillMaxWidth()
-                            ) {
-                                Text(stringResource(R.string.action_clipboard_manager_enable_clipboard_history_button))
-                            }
-                        }
-                    }
+                            },
+                        )
+                    )
+                } else if(!clipboardHistory.value) {
+                    PanelMessage(
+                        R.drawable.clipboard_manager,
+                        stringResource(
+                            R.string.action_clipboard_manager_error_clipboard_history_disabled_text_v2,
+                            context.getSetting(ClipboardHistoryItemsToKeep),
+                            (context.getSetting(ClipboardHistoryTimeToKeep) / 24.0f).roundToInt()
+                        ),
+                        listOf(stringResource(R.string.action_clipboard_manager_enable_clipboard_history_button) to {
+                            clipboardHistory.setValue(true)
+                        })
+                    )
                 } else {
-                    
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        val searchQuery = searchText.value
-                        if(searching.value && searchQuery.isBlank()) {
-                            return
-                        }
-
+                        val searchQuery = searchText.value.trim()
                         val showPinnedOnTop = useDataStoreValue(ClipboardShowPinnedOnTop)
                         val clipboardList = run {
                             val filtered = clipboardHistoryManager.clipboardHistory.filter {
-                                !searching.value
-                                        || it.text?.contains(searchQuery, ignoreCase = true) == true
-                                        || it.mimeTypes.any { mime ->
-                                    mime.contains(
-                                        searchQuery,
-                                        ignoreCase = true
-                                    )
+                                when {
+                                    searchQuery.isEmpty() -> true
+                                    it.text != null -> it.text.contains(searchQuery, ignoreCase = true)
+                                    else -> it.mimeTypes.any { mime -> mime.contains(searchQuery, ignoreCase = true) }
                                 }
                             }
 
@@ -1209,16 +1171,12 @@ val ClipboardHistoryAction = Action(
                             sorted
                         }
 
-                        if(clipboardList.isEmpty() && searching.value && searchQuery.isNotEmpty() && clipboardHistoryManager.clipboardHistory.isNotEmpty()) {
-                            Text(
-                                stringResource(R.string.action_clipboard_manager_no_clips_found),
-                                style = Typography.Body.Medium.copy(fontStyle = FontStyle.Italic),
-                                color = MaterialTheme.colorScheme.outline,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier
-                                    .padding(16.dp)
-                                    .fillMaxWidth()
-                            )
+                        if(clipboardList.isEmpty()) {
+                            if(searchQuery.isEmpty()) {
+                                PanelMessage(R.drawable.clipboard_manager, stringResource(R.string.clipboard_empty))
+                            } else {
+                                PanelMessage(R.drawable.search, stringResource(R.string.action_clipboard_manager_no_clips_found))
+                            }
                             return
                         }
 
@@ -1232,8 +1190,9 @@ val ClipboardHistoryAction = Action(
                         LazyVerticalStaggeredGrid(
                             modifier = Modifier.fillMaxWidth(),
                             columns = columns,
-                            verticalItemSpacing = 4.dp,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            contentPadding = PaddingValues(start = 5.dp, end = 5.dp, bottom = 8.dp),
+                            verticalItemSpacing = 6.dp,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             items(clipboardList.size, key = { r_i ->
                                 val i = clipboardList.size - r_i - 1

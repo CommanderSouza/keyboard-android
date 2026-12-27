@@ -1,5 +1,9 @@
 package org.futo.inputmethod.latin.uix
 
+import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import local.escale.theme.rounded
 import local.escale.theme.EscaleTheme
@@ -7,6 +11,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import org.futo.inputmethod.latin.uix.theme.keyboardColors
 import android.annotation.SuppressLint
+import androidx.compose.ui.semantics.Role
+import androidx.annotation.DrawableRes
 import android.content.Context
 import android.os.Build
 import android.view.View
@@ -45,7 +51,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -509,42 +514,42 @@ fun RowScope.SuggestionItems(words: SuggestedWords, onClick: (i: Int) -> Unit, o
     }
 }
 
+@Composable
+fun ActionItemSmall(action: Action, onSelect: (Action) -> Unit, onLongSelect: (Action) -> Unit) = BarButton(
+    icon = action.icon,
+    description = stringResource(action.name),
+    onLongClick = action.altPressImpl?.let { { onLongSelect(action) } },
+    onClick = { onSelect(action) },
+)
+
+/** Every button of the bar over the keys: a small key, the same size wherever it is. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ActionItemSmall(action: Action, onSelect: (Action) -> Unit, onLongSelect: (Action) -> Unit) {
-    val bgCol = LocalKeyboardScheme.current.keyboardContainer
-    val fgCol = LocalKeyboardScheme.current.onKeyboardContainer
-
+fun BarButton(@DrawableRes icon: Int, description: String, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+    val color = LocalKeyboardScheme.current.keyboardContainer
     Box(modifier = Modifier
         .width(42.dp)
         .fillMaxHeight()
-        .drawBehind {
-            drawButton(bgCol, 16.dp)
-        }
-        .clip(rounded(28.dp))
-        .combinedClickable(onLongClick = action.altPressImpl?.let { { onLongSelect(action) } }) {
-            onSelect(
-                action
-            )
-        },
+        .drawBehind { drawButton(color, 16.dp) }
+        .clip(rounded(16.dp))
+        .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick),
         contentAlignment = Center
     ) {
         Icon(
-            painter = painterResource(id = action.icon),
-            contentDescription = stringResource(action.name),
-            tint = fgCol,
+            painter = painterResource(id = icon),
+            contentDescription = description,
+            tint = LocalKeyboardScheme.current.onKeyboardContainer,
             modifier = Modifier.size(16.dp)
         )
     }
 }
 
-
-/** The filled background of a small round button, which gets corners as the launcher's roundness does. */
+/** The filled background of a small button, which gets corners as the launcher's roundness does. */
 private fun DrawScope.drawButton(color: Color, radius: Dp) = drawRoundRect(
     color = color,
     topLeft = center - Offset(radius.toPx(), radius.toPx()),
     size = Size(radius.toPx() * 2f, radius.toPx() * 2f),
-    cornerRadius = CornerRadius(EscaleTheme.scaled(radius).toPx())
+    cornerRadius = CornerRadius(EscaleTheme.scaled(9.dp).toPx())
 )
 
 @Composable
@@ -566,23 +571,11 @@ fun ImportantNoticeView(
             AutoFitText(importantNotice.getText(), style = suggestionStylePrimary.copy(color = LocalKeyboardScheme.current.onBackground).withCustomFont())
         }
 
-        val color = LocalKeyboardScheme.current.primary
-        IconButton(
+        BarButton(
+            icon = R.drawable.close,
+            description = stringResource(R.string.keyboard_actionbar_dismiss_important_notice_talkback),
             onClick = { importantNotice.onDismiss(context) },
-            modifier = Modifier
-                .width(42.dp)
-                .fillMaxHeight()
-                .drawBehind {
-                    drawButton(color, 15.dp)
-                },
-
-            colors = IconButtonDefaults.iconButtonColors(contentColor = LocalKeyboardScheme.current.onPrimary)
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.close),
-                contentDescription = stringResource(R.string.keyboard_actionbar_dismiss_important_notice_talkback)
-            )
-        }
+        )
     }
 }
 
@@ -702,50 +695,51 @@ fun ActionWindowBar(
         )
         {
             Row(Modifier.safeKeyboardPadding()) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.arrow_left_26),
-                        contentDescription = stringResource(R.string.keyboard_actionbar_return_from_action_window_talkback)
-                    )
-                }
+                BarButton(
+                    icon = R.drawable.arrow_left_26,
+                    description = stringResource(R.string.keyboard_actionbar_return_from_action_window_talkback),
+                    onClick = onBack,
+                )
 
-                CompositionLocalProvider(LocalTextStyle provides Typography.Body.MediumMl) {
+                CompositionLocalProvider(LocalTextStyle provides Typography.SmallMl.copy(fontWeight = FontWeight.Medium)) {
                     windowTitleBar()
                 }
 
                 if (canExpand) {
-                    IconButton(onClick = onExpand) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.arrow_up),
-                            contentDescription = stringResource(R.string.keyboard_actionbar_dock_action_window_above_keyboard_talkback)
-                        )
-                    }
+                    BarButton(
+                        icon = R.drawable.arrow_up,
+                        description = stringResource(R.string.keyboard_actionbar_dock_action_window_above_keyboard_talkback),
+                        onClick = onExpand,
+                    )
                 }
             }
         }
     }
 }
 
+/** What a panel shows when it has nothing to list: an icon, a short text and the next steps, if any. */
 @Composable
-private fun CloseActionWindowButton(onClose: () -> Unit) {
-    val color = LocalKeyboardScheme.current.primary
-    IconButton(
-        onClick = onClose,
-        modifier = Modifier
-            .width(42.dp)
-            .fillMaxHeight()
-            .drawBehind {
-                drawButton(color, 15.dp)
-            },
-
-        colors = IconButtonDefaults.iconButtonColors(contentColor = LocalKeyboardScheme.current.onPrimary)
+fun PanelMessage(@DrawableRes icon: Int, text: String, actions: List<Pair<String, () -> Unit>> = emptyList()) {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(
-            painter = painterResource(id = R.drawable.close),
-            contentDescription = stringResource(R.string.keyboard_actionbar_close_docked_action_window_talkback)
-        )
+        val color = LocalKeyboardScheme.current.onSurfaceVariant
+        Icon(painterResource(icon), contentDescription = null, tint = color, modifier = Modifier.size(32.dp))
+        Text(text, style = Typography.SmallMl, color = color, textAlign = TextAlign.Center)
+        actions.forEach { (label, onClick) ->
+            Button(onClick = onClick, shape = rounded(12.dp)) { Text(label) }
+        }
     }
 }
+
+@Composable
+private fun CloseActionWindowButton(onClose: () -> Unit) = BarButton(
+    icon = R.drawable.close,
+    description = stringResource(R.string.keyboard_actionbar_close_docked_action_window_talkback),
+    onClick = onClose,
+)
 
 @Composable
 fun CollapsibleSuggestionsBar(
@@ -785,18 +779,11 @@ fun CollapsibleSuggestionsBar(
                 }
 
                 if(showCollapse) {
-                    IconButton(
+                    BarButton(
+                        icon = R.drawable.arrow_down,
+                        description = stringResource(R.string.keyboard_actionbar_undock_action_window_collapse_into_keyboard_talkback),
                         onClick = onCollapse,
-                        modifier = Modifier
-                            .width(42.dp)
-                            .fillMaxHeight(),
-                        colors = IconButtonDefaults.iconButtonColors(contentColor = LocalKeyboardScheme.current.onBackground)
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.arrow_down),
-                            contentDescription = stringResource(R.string.keyboard_actionbar_undock_action_window_collapse_into_keyboard_talkback)
-                        )
-                    }
+                    )
                 } else {
                     Spacer(Modifier.width(42.dp))
                 }

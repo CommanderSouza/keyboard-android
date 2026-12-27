@@ -1,5 +1,10 @@
 package org.futo.inputmethod.latin.uix.actions
 
+import androidx.compose.ui.draw.clip
+import org.futo.inputmethod.latin.uix.CloseResult
+import org.futo.inputmethod.latin.uix.BarButton
+import org.futo.inputmethod.latin.uix.PanelMessage
+import androidx.compose.foundation.layout.fillMaxHeight
 import local.escale.theme.rounded
 import android.content.Context
 import android.graphics.Typeface
@@ -13,7 +18,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,14 +35,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -53,8 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -235,6 +233,7 @@ class EmojiGridAdapter(
     private val onSelectSkinTone: (PopupInfo) -> Unit,
     private val emojiCellWidth: Int,
     private val contentColor: Color,
+    private val titleColor: Color,
     private val rippleColor: Color,
     private val emojiTypeface: Typeface?,
     var wideCellWidth: Float
@@ -289,7 +288,7 @@ class EmojiGridAdapter(
             val localizedName = localizedCategoryNameMap[item.title]?.let { itemView.context.getString(it) } ?: item.title
 
             itemView.findViewById<TextView>(R.id.text_section).text = localizedName
-            itemView.findViewById<TextView>(R.id.text_section).setTextColor(contentColor.toArgb())
+            itemView.findViewById<TextView>(R.id.text_section).setTextColor(titleColor.toArgb())
         }
     }
 
@@ -385,12 +384,15 @@ fun Emojis(
         }
     }
 
+    val verticalPadding = with(LocalDensity.current) { 4.dp.roundToPx() }
+
     val lastUsedSkinTone = useDataStore(LastUsedSkinTone)
 
     var activePopup: PopupInfo? by rememberSaveable { mutableStateOf(null) }
     var popupIsActive by rememberSaveable { mutableStateOf(false) }
 
     val color = LocalKeyboardScheme.current.onKeyboardContainer
+    val titleColor = LocalKeyboardScheme.current.secondary
 
     var wideEmojiWidth by remember { mutableIntStateOf(100) }
     val emojiTypeface = LocalCompatEmojiTypeface.current
@@ -404,6 +406,7 @@ fun Emojis(
             },
             emojiCellWidth = emojiWidth,
             contentColor = color,
+            titleColor = titleColor,
             wideCellWidth = wideEmojiWidth / 100.0f,
             emojiTypeface = emojiTypeface,
             rippleColor = rippleColor
@@ -427,6 +430,8 @@ fun Emojis(
         AndroidView(
             factory = { context ->
                 RecyclerView(context).apply {
+                    clipToPadding = false
+                    setPadding(0, verticalPadding, 0, verticalPadding)
                     layoutManager = GridLayoutManager(context, 800).apply {
                         spanSizeLookup = object : SpanSizeLookup() {
                             override fun getSpanSize(position: Int): Int {
@@ -602,7 +607,6 @@ fun Emojis(
 
 @Composable
 fun EmojiNavigation(
-    showKeys: Boolean,
     onExit: () -> Unit,
     onBackspace: (Boolean) -> Unit,
     categories: List<CategoryItem>,
@@ -612,18 +616,14 @@ fun EmojiNavigation(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .height(46.dp)
     ) {
-        Row(modifier = Modifier.padding(2.dp, 0.dp)) {
-            if(showKeys) {
-                LettersKey(onExit)
-            }
+        Row(modifier = Modifier.fillMaxHeight().padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            LettersKey(onExit)
 
             EmojiCategoriesContainer(Modifier.weight(1.0f), categories, goToCategory, activeCategoryItem)
 
-            if(showKeys) {
-                BackspaceKey(onBackspace)
-            }
+            BackspaceKey(onBackspace)
         }
     }
 }
@@ -654,7 +654,6 @@ val localizedCategoryNameMap = mapOf(
     "Symbols" to R.string.action_emoji_category_symbols,
     "Flags" to R.string.action_emoji_category_flags,
     "ASCII" to R.string.action_emoji_category_ascii,
-    "No results found" to R.string.action_emoji_search_no_results_found
 )
 
 @Composable
@@ -676,29 +675,32 @@ private fun EmojiCategoriesContainer(
 
     val resources = LocalResources.current
 
-    LazyRow(state = listState, modifier = modifier.padding(8.dp, 0.dp)) {
+    LazyRow(
+        state = listState,
+        modifier = modifier.padding(horizontal = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
         items(categories) {
             val localizedTitle = localizedCategoryNameMap[it.title]?.let { resources.getString(it) } ?: it.title
-            IconButton(
-                onClick = { goToCategory(it) }, modifier = if (it == activeCategoryItem) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(36.dp).clip(rounded(9.dp)).clickable { goToCategory(it) }.then(if (it == activeCategoryItem) {
                     Modifier.background(
-                        MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
-                        shape = rounded(50.dp)
+                        LocalKeyboardScheme.current.secondaryContainer,
+                        shape = rounded(9.dp)
                     )
                 } else {
                     Modifier
-                }.clearAndSetSemantics {
+                }).clearAndSetSemantics {
                     contentDescription = resources.getString(R.string.action_emoji_jump_to_category, localizedTitle)
                     toggleableState = ToggleableState(it == activeCategoryItem)
                 }
             ) {
-                val color = MaterialTheme.colorScheme.onBackground.copy(
-                    alpha = if (it == activeCategoryItem) {
-                        1.0f
-                    } else {
-                        0.6f
-                    }
-                )
+                val color = if(it == activeCategoryItem) {
+                    LocalKeyboardScheme.current.onSecondaryContainer
+                } else {
+                    LocalKeyboardScheme.current.onSurfaceVariant
+                }
 
                 val icon = iconMap[it.title]
                 if(icon != null) {
@@ -706,7 +708,7 @@ private fun EmojiCategoriesContainer(
                         painterResource(id = icon),
                         contentDescription = null,
                         tint = color,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 } else {
                     AutoFitText(
@@ -723,45 +725,37 @@ private fun EmojiCategoriesContainer(
 private fun BackspaceKey(onBackspace: (Boolean) -> Unit) {
     val resources = LocalResources.current
     Box(modifier = Modifier
-        .minimumInteractiveComponentSize()
+        .size(48.dp, 36.dp)
+        .background(LocalKeyboardScheme.current.keyboardContainer, rounded(9.dp))
+        .clip(rounded(9.dp))
         .repeatablyClickableAction(onTrigger = onBackspace)
-        .size(48.dp)
         .clearAndSetSemantics {
             this.role = Role.Button
             this.text = AnnotatedString(resources.getString(R.string.spoken_description_delete))
         },
         contentAlignment = Alignment.Center
     ) {
-        val icon = painterResource(id = R.drawable.delete)
-        val iconColor = MaterialTheme.colorScheme.onBackground
-
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            translate(
-                left = this.size.width / 2.0f - icon.intrinsicSize.width / 2.0f,
-                top = this.size.height / 2.0f - icon.intrinsicSize.height / 2.0f
-            ) {
-                with(icon) {
-                    draw(
-                        icon.intrinsicSize,
-                        colorFilter = ColorFilter.tint(
-                            iconColor
-                        )
-                    )
-                }
-            }
-        }
+        Icon(
+            painterResource(R.drawable.delete),
+            contentDescription = null,
+            tint = LocalKeyboardScheme.current.onKeyboardContainer,
+            modifier = Modifier.size(20.dp)
+        )
     }
 }
 
 @Composable
 private fun LettersKey(onExit: () -> Unit) {
-    IconButton(onClick = { onExit() }, modifier = Modifier
+    Box(contentAlignment = Alignment.Center, modifier = Modifier
+        .size(48.dp, 36.dp)
+        .background(LocalKeyboardScheme.current.keyboardContainer, rounded(9.dp))
+        .clip(rounded(9.dp))
+        .clickable { onExit() }
         .clearAndSetSemantics {
             this.role = Role.Button
             this.text = AnnotatedString("Letters")
-        }
-        .size(48.dp)) {
-        Text("ABC", fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground)
+        }) {
+        Text("ABC", fontSize = 13.sp, color = LocalKeyboardScheme.current.onKeyboardContainer)
     }
 }
 
@@ -772,7 +766,6 @@ fun EmojiGrid(
     onBackspace: (Boolean) -> Unit,
     onSpace: () -> Unit,
     emojis: List<EmojiItem>,
-    keyboardShown: Boolean,
     emojiMap: Map<String, EmojiItem>,
     isSearching: Boolean,
     searchFilter: String
@@ -837,9 +830,8 @@ fun EmojiGrid(
             }.take(30).distinctBy { it.emoji.emoji }
 
         if(emojiList.isEmpty()) {
-            // Note: this gets matched and auto translated by localizedCategoryNameMap, don't
-            // update this string without also updating it there
-            emojiList = emojiList + listOf(CategoryItem("No results found"))
+            PanelMessage(R.drawable.search, stringResource(R.string.action_emoji_search_no_results_found))
+            return
         }
     }
 
@@ -849,10 +841,12 @@ fun EmojiGrid(
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
                 .weight(1.0f)
+                .padding(horizontal = 5.dp)
                 .background(
                     LocalKeyboardScheme.current.keyboardContainer,
-                    rounded(9.dp)
-                ),
+                    rounded(12.dp)
+                )
+                .clip(rounded(12.dp)),
             emojis = emojiList,
             onClick = onClick,
             emojiMap = emojiMap,
@@ -862,7 +856,6 @@ fun EmojiGrid(
 
         if(!isSearching) {
             EmojiNavigation(
-                showKeys = !keyboardShown,
                 onExit = onExit,
                 onBackspace = onBackspace,
                 categories = listOf(
@@ -1155,7 +1148,6 @@ class PersistentEmojiState : PersistentActionState {
 val EmojiAction = Action(
     icon = R.drawable.smile,
     name = R.string.action_emoji_title,
-    canShowKeyboard = true,
     simplePressImpl = null,
     persistentState = { manager ->
         val state = PersistentEmojiState()
@@ -1173,6 +1165,15 @@ val EmojiAction = Action(
             @Composable
             override fun windowName(): String {
                 return stringResource(R.string.action_emoji_title)
+            }
+
+            /** Back leaves the search first, then the panel. */
+            override fun close(): CloseResult {
+                if(!searching.value) return CloseResult.Default
+                searching.value = false
+                searchText.value = ""
+                manager.forceActionWindowAboveKeyboard(false)
+                return CloseResult.PreventClosing
             }
 
             @Composable
@@ -1200,7 +1201,7 @@ val EmojiAction = Action(
                         if(!isRepeated) {
                             manager.performHapticAndAudioFeedback(Constants.CODE_DELETE, view)
                         }
-                    }, emojis = emojis, keyboardShown = keyboardShown, emojiMap = PersistentEmojiState.emojiMap,
+                    }, emojis = emojis, emojiMap = PersistentEmojiState.emojiMap,
                         isSearching = searching.value, searchFilter = searchText.value)
                 }
             }
@@ -1211,32 +1212,15 @@ val EmojiAction = Action(
                 val resources = LocalResources.current
                 if(searching.value) {
                     with(rowScope) {
-                        ActionHeaderSearch(searchText, Modifier.weight(1.0f))
+                        ActionHeaderSearch(searchText, Modifier.weight(1.0f), placeholder = stringResource(R.string.action_emoji_search_for_emojis))
                     }
                 } else {
                     super.WindowTitleBar(rowScope)
-                    Surface(
-                        color = LocalKeyboardScheme.current.keyboardContainer,
-                        contentColor = LocalKeyboardScheme.current.onKeyboardContainer,
-                        shape = rounded(24.dp),
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .padding(2.dp)
-                            .width(128.dp),
-                        onClick = { searching.value = true }
-                    ) {
-                        Box(modifier = Modifier.padding(8.dp), contentAlignment = Alignment.CenterStart) {
-                            Row {
-                                Icon(Icons.Default.Search, contentDescription = null)
-                                Text(
-                                    stringResource(R.string.action_emoji_search_for_emojis), style = Typography.SmallMl, modifier = Modifier
-                                        .alpha(0.75f)
-                                        .align(Alignment.CenterVertically))
-                            }
-                        }
+                    BarButton(R.drawable.search, stringResource(R.string.action_emoji_search_for_emojis)) {
+                        searching.value = true
                     }
 
-                    IconButton(onClick = {
+                    BarButton(R.drawable.trash, stringResource(R.string.action_emoji_clear_recent_emojis_content_description)) {
                         manager.requestDialog(
                             resources.getString(R.string.action_emoji_clear_recent_emojis_question),
                             listOf(
@@ -1250,12 +1234,7 @@ val EmojiAction = Action(
                             ),
                             {}
                         )
-                    }) {
-                        Icon(painterResource(id = R.drawable.close), contentDescription = stringResource(
-                            R.string.action_emoji_clear_recent_emojis_content_description
-                        ))
                     }
-
                 }
             }
         }
@@ -1277,7 +1256,6 @@ fun EmojiGridPreview() {
             EmojiItem(emoji = it, description = "", category = "Smileys & Emotion",
                 skinTones = false)
         },
-        keyboardShown = false,
         emojiMap = hashMapOf(),
         isSearching = false,
         searchFilter = ""

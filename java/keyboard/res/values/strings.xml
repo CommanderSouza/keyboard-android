@@ -87,4 +87,10 @@
     <string name="file_kind_transformer_model">Language model</string>
     <string name="prediction_settings_word_blacklist_add">Block a word</string>
     <string name="prediction_settings_word_blacklist_none">No blocked words</string>
+
+    <!-- Clipboard panel -->
+    <string name="clipboard_empty">What you copy appears here</string>
+    <string name="action_clipboard_manager_enter_your_search">Search</string>
+    <string name="action_clipboard_manager_error_clipboard_history_disabled_text_v2">Keeps up to %1$s copied items for %2$s days</string>
+    <string name="action_clipboard_manager_enable_clipboard_history_button">Turn on clipboard history</string>
 </resources>

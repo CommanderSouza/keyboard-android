@@ -1,5 +1,10 @@
 package org.futo.inputmethod.latin.uix
 
+import org.futo.inputmethod.latin.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxHeight
 import local.escale.theme.rounded
 import android.content.Context
 import android.graphics.RectF
@@ -29,7 +34,6 @@ import android.view.inputmethod.TextBoundsInfoResult
 import android.view.inputmethod.TextSnapshot
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,7 +43,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -388,21 +391,21 @@ fun SettingsTextEdit(
     }
 }
 
+/** The search field a panel's bar turns into, as high as the bar's buttons. */
 @Composable
 fun ActionHeaderSearch(searchText: MutableState<String>, modifier: Modifier = Modifier, placeholder: String? = null) {
     Surface(
         color = LocalKeyboardScheme.current.keyboardContainer,
         contentColor = LocalKeyboardScheme.current.onKeyboardContainer,
-        shape = rounded(24.dp),
+        shape = rounded(9.dp),
         modifier = modifier
-            .minimumInteractiveComponentSize()
-            .padding(2.dp)
+            .fillMaxHeight()
+            .padding(start = 1.dp, top = 3.5.dp, end = 5.dp, bottom = 3.5.dp)
     ) {
-        Box(
-            modifier = Modifier.padding(8.dp),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            ActionTextEditor(text = searchText, placeholder = placeholder)
+        Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.search), contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(8.dp))
+            ActionTextEditor(text = searchText, textSize = 14.sp, placeholder = placeholder)
         }
     }
 }
