@@ -24,8 +24,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -107,7 +105,6 @@ import org.futo.inputmethod.engine.ExpandableSuggestionBarConfiguration
 import org.futo.inputmethod.engine.IMEInterface
 import org.futo.inputmethod.engine.NonExpandableSuggestionBar
 import org.futo.inputmethod.event.Event
-import org.futo.inputmethod.latin.ATLCompat
 import org.futo.inputmethod.latin.AudioAndHapticFeedbackManager
 import org.futo.inputmethod.latin.BuildConfig
 import org.futo.inputmethod.latin.FoldingOptions
@@ -121,7 +118,6 @@ import org.futo.inputmethod.latin.SupportsNavbarExtension
 import org.futo.inputmethod.latin.common.Constants
 import org.futo.inputmethod.latin.settings.Settings
 import org.futo.inputmethod.latin.suggestions.SuggestionStripViewListener
-import org.futo.inputmethod.latin.uix.actions.ActionEditor
 import org.futo.inputmethod.latin.uix.actions.ActionRegistry
 import org.futo.inputmethod.latin.uix.actions.AllActions
 import org.futo.inputmethod.latin.uix.actions.BugViewerAction
@@ -475,10 +471,6 @@ class UixActionKeyboardManager(val uixManager: UixManager, val latinIME: LatinIM
         uixManager.onActionActivated(action)
     }
 
-    override fun showActionEditor() {
-        uixManager.showActionEditor()
-    }
-
     override fun showResizer() {
         uixManager.resizers.displayResizer()
 
@@ -615,25 +607,7 @@ class UixManager(private val latinIME: LatinIME) {
 
     private var inlineStuffHiddenByTyping = mutableStateOf(false)
 
-    private var isActionsExpanded = mutableStateOf(false)
-    private fun toggleActionsExpanded() {
-        isActionsExpanded.value = !isActionsExpanded.value
-        latinIME.deferSetSetting(latinIME, ActionBarExpanded, isActionsExpanded.value)
-
-        // invalidation strangeness (needs fixing)
-        if(ATLCompat.IsATL) latinIME.invalidateKeyboard(true)
-    }
-
-
-    val actionsExpanded: Boolean
-        get() = isActionsExpanded.value
-
     internal val resizers = KeyboardResizers(latinIME)
-
-    private var isShowingActionEditor = mutableStateOf(false)
-    fun showActionEditor() {
-        isShowingActionEditor.value = true
-    }
 
     val foldingOptions = mutableStateOf(FoldingOptions(null))
     val floatingPreedit = mutableStateOf<FloatingPreEdit?>(null)
@@ -693,6 +667,18 @@ class UixManager(private val latinIME: LatinIME) {
         ).onEvent(event)
     }
 
+    private fun onBarAction(action: Action, view: View) {
+        keyboardManagerForAction.performHapticAndAudioFeedback(Constants.CODE_TAB, view)
+        onActionActivated(action)
+    }
+
+    private fun onBarActionAlt(action: Action, view: View) {
+        if(action.altPressImpl != null) {
+            keyboardManagerForAction.performHapticAndAudioFeedback(Constants.CODE_TAB, view)
+        }
+        onActionAltActivated(action)
+    }
+
     @Composable
     private fun MainKeyboardViewWithActionBar(
         needToUseExpandableSuggestionUi: Boolean
@@ -713,37 +699,20 @@ class UixManager(private val latinIME: LatinIME) {
                 if(!inlineStuffHiddenByTyping.value) inlineSuggestions.value else emptyList()
             }
 
-            if(actionBarShown.value || inlineSuggestions.isNotEmpty()) {
+            if(!needToUseExpandableSuggestionUi && (actionBarShown.value || inlineSuggestions.isNotEmpty())) {
                 ActionBar(
                     suggestedWordsOrNull,
                     suggestionStripListener,
                     inlineSuggestions = inlineSuggestions,
-                    onActionActivated = {
-                        keyboardManagerForAction.performHapticAndAudioFeedback(
-                            Constants.CODE_TAB,
-                            view
-                        )
-                        onActionActivated(it)
-                    },
-                    onActionAltActivated = {
-                        if (it.altPressImpl != null) {
-                            keyboardManagerForAction.performHapticAndAudioFeedback(
-                                Constants.CODE_TAB,
-                                view
-                            )
-                        }
-                        onActionAltActivated(it)
-                    },
+                    onActionActivated = { onBarAction(it, view) },
+                    onActionAltActivated = { onBarActionAlt(it, view) },
                     importantNotice = currentNotice.value,
                     keyboardManagerForAction = keyboardManagerForAction,
-                    isActionsExpanded = isActionsExpanded.value,
-                    toggleActionsExpanded = { toggleActionsExpanded() },
                     quickClipState = run {
                         if(!inlineStuffHiddenByTyping.value) quickClipState.value.filterIfDismissed()
                             else null
                     },
                     onQuickClipDismiss = { quickClipState.value = null },
-                    needToUseExpandableSuggestionUi = needToUseExpandableSuggestionUi,
                     loading = latinIME.imeManager.isImeLoading()
                 )
             }
@@ -840,8 +809,7 @@ class UixManager(private val latinIME: LatinIME) {
                         .height(with(LocalDensity.current) {
                             currWindowActionWindow.value?.fixedWindowHeight ?: ((latinIME
                                 .getInputViewHeight()
-                                .toFloat() / heightDiv.toFloat()).toDp() +
-                                    if (actionsExpanded) ActionBarHeight else 0.dp)
+                                .toFloat() / heightDiv.toFloat()).toDp())
                         })
                         .safeKeyboardPadding()
                 ) {
@@ -956,22 +924,6 @@ class UixManager(private val latinIME: LatinIME) {
         }
 
         languageSwitcherDialog?.show()
-    }
-
-    @Composable
-    fun ActionEditorHost() {
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .padding(bottom = navBarHeight()), contentAlignment = Alignment.BottomCenter) {
-            AnimatedVisibility(
-                visible = isShowingActionEditor.value,
-                enter = slideInVertically { it },
-                exit = slideOutVertically { it },
-                content = {
-                    ActionEditor()
-                },
-            )
-        }
     }
 
     @Composable
@@ -1161,10 +1113,7 @@ class UixManager(private val latinIME: LatinIME) {
     private fun BoxScope.OneHandedOptions(size: OneHandedKeyboardSize) = with(LocalDensity.current) {
         Box(Modifier.matchParentSize()) {
             Column(modifier = Modifier
-                .matchParentSize()
-                .absolutePadding(
-                    top = if (isActionsExpanded.value) ActionBarHeight else 0.dp
-                ), horizontalAlignment = when(size.direction) {
+                .matchParentSize(), horizontalAlignment = when(size.direction) {
                 // Aligned opposite of the keyboard
                 OneHandedDirection.Left -> Alignment.End
                 OneHandedDirection.Right -> Alignment.Start
@@ -1274,10 +1223,10 @@ class UixManager(private val latinIME: LatinIME) {
 
     @Composable
     fun Content() {
+        val view = LocalView.current
         ProvidersAndWrapper {
-            InputDarkener(isInputOverridden.value || isShowingActionEditor.value) {
+            InputDarkener(isInputOverridden.value) {
                 closeActionWindow()
-                isShowingActionEditor.value = false
             }
 
             TutorialArrow()
@@ -1324,8 +1273,8 @@ class UixManager(private val latinIME: LatinIME) {
                             ActionBarWithExpandableCandidates(
                                 suggestedWords.value,
                                 suggestionStripListener,
-                                isActionsExpanded = isActionsExpanded.value,
-                                toggleActionsExpanded = { toggleActionsExpanded() },
+                                onActionActivated = { onBarAction(it, view) },
+                                onActionAltActivated = { onBarActionAlt(it, view) },
                                 closeActionWindow = currWindowActionWindow.value?.let {{ closeActionWindow() }},
                                 keyboardOffset = keyboardViewOffset,
                                 keyboardHeight = (latinIME.size.value?.height ?: kbHeight.intValue) + with(LocalDensity.current) { navBarHeight().toPx().toInt() },
@@ -1355,8 +1304,6 @@ class UixManager(private val latinIME: LatinIME) {
 
                 ForgetWordDialog()
             }
-
-            ActionEditorHost()
 
             val preedit = floatingPreedit.value
             if(preedit != null && floatingPreeditShown) {
@@ -1550,8 +1497,6 @@ class UixManager(private val latinIME: LatinIME) {
     fun onCreate() {
         initKeyboardLoadActions()
 
-        isActionsExpanded.value = latinIME.getSettingBlocking(ActionBarExpanded)
-
         latinIME.lifecycleScope.launch(Dispatchers.Main) {
             WindowInfoTracker.getOrCreate(latinIME).windowLayoutInfo(latinIME).collect {
                 foldingOptions.value = FoldingOptions(it.displayFeatures.filterIsInstance<FoldingFeature>().firstOrNull())
@@ -1641,7 +1586,6 @@ class UixManager(private val latinIME: LatinIME) {
     fun onInputFinishing() {
         closeActionWindow()
         languageSwitcherDialog?.dismiss()
-        isShowingActionEditor.value = false
         resizers.hideResizer()
         inlineSuggestions.value = emptyList()
         floatingPreeditText.value = ""

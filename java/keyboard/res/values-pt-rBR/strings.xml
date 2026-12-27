@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_active_input_method">Selecione Teclado como seu método de entrada ativo.</string>
+    <string name="action_slot_bar_start">Início da barra de sugestões</string>
+    <string name="action_slot_bar_end">Fim da barra de sugestões</string>
+    <string name="action_slot_space_key">Tecla à esquerda da barra de espaço</string>
+    <string name="action_slot_none">Nenhuma</string>
+    <string name="setup_welcome_text">Para começar, ative o Teclado como método de entrada.</string>
 </resources>

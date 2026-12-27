@@ -1,22 +1,17 @@
 package org.futo.inputmethod.latin.uix.actions
 
 import android.content.Context
-import android.content.res.Resources
 import androidx.collection.mutableIntSetOf
-import androidx.core.content.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import org.futo.inputmethod.keyboard.internal.KeyboardCodesSet
-import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.common.Constants
 import org.futo.inputmethod.latin.settings.Settings
 import org.futo.inputmethod.latin.uix.Action
-import org.futo.inputmethod.latin.uix.PreferenceUtils
 import org.futo.inputmethod.latin.uix.SettingsKey
 import org.futo.inputmethod.latin.uix.USE_SYSTEM_VOICE_INPUT
 import org.futo.inputmethod.latin.uix.actions.clipboard.ClipboardHistoryAction
 import org.futo.inputmethod.latin.uix.actions.fonttyper.FontTyperAction
 import org.futo.inputmethod.latin.uix.getSetting
-import org.futo.inputmethod.latin.uix.setSettingBlocking
 
 // Note: indices must stay stable
 val AllActionsMap = mapOf(
@@ -104,204 +99,9 @@ object ActionRegistry {
 }
 
 
-enum class ActionCategory {
-    ActionKey,
-    PinnedKey,
-    Favorites,
-    More,
-    Disabled
-}
+/** The action left of the space bar, unless another is chosen. [Settings.PREF_ACTION_KEY_ID] holds the choice. */
+val DefaultActionKey = ActionRegistry.actionToStringId(EmojiAction)
 
-fun ActionCategory.name(resources: Resources): String {
-    return resources.getString(when(this) {
-        ActionCategory.ActionKey -> R.string.action_kind_action_key
-        ActionCategory.PinnedKey -> R.string.action_kind_pinned_key
-        ActionCategory.Favorites -> R.string.action_kind_favorites
-        ActionCategory.More -> R.string.action_kind_more
-        ActionCategory.Disabled -> R.string.action_kind_disabled
-    })
-}
-
-fun ActionCategory.toSepName(): String {
-    return "_SEP_${name}"
-}
-
-val ActionCategorySepNames = List(ActionCategory.entries.size) { i ->
-    Pair(
-        ActionCategory.entries[i].toSepName(),
-        ActionCategory.entries[i],
-    )
-}.toMap()
-
-sealed class ActionEditorItem {
-    data class Item(val action: Action) : ActionEditorItem()
-    data class Separator(val category: ActionCategory) : ActionEditorItem()
-}
-
-fun ActionEditorItem.toKey(): String {
-    return when(this) {
-        is ActionEditorItem.Item -> this.action.name.toString()
-        is ActionEditorItem.Separator -> "sep " + this.category.name
-    }
-}
-
-fun ActionEditorItem.stringRepresentation(): String = when(this) {
-    is ActionEditorItem.Item -> AllActionsMap.entries.find { it.value == action }!!.key
-    is ActionEditorItem.Separator -> "_SEP_" + this.category.name
-}
-
-fun List<ActionEditorItem>.serializeActionEditorItemListToString(): String = joinToString { it.stringRepresentation() }
-
-fun String.toActionEditorItems() : List<ActionEditorItem> = split(",").mapNotNull {
-    val v = it.trimStart()
-    when {
-        ActionCategorySepNames.containsKey(v) -> ActionEditorItem.Separator(ActionCategorySepNames[v]!!)
-        AllActionsMap.containsKey(v) -> ActionEditorItem.Item(AllActionsMap[v]!!)
-        else -> null
-    }
-}
-
-fun List<ActionEditorItem>.toActionMap(): Map<ActionCategory, List<Action>> {
-    val actionMap = mutableMapOf<ActionCategory, MutableList<Action>>()
-    var currentCategory: ActionCategory? = null
-
-    for (item in this) {
-        when (item) {
-            is ActionEditorItem.Item -> {
-                currentCategory?.let { category ->
-                    actionMap.getOrPut(category) { mutableListOf() }.add(item.action)
-                }
-            }
-            is ActionEditorItem.Separator -> {
-                currentCategory = item.category
-                if (!actionMap.containsKey(currentCategory)) {
-                    actionMap[currentCategory] = mutableListOf()
-                }
-            }
-        }
-    }
-
-    return actionMap
-}
-
-// Initializes any non-present categories to be empty
-fun Map<ActionCategory, List<Action>>.ensureAllCategoriesPresent(): Map<ActionCategory, List<Action>> {
-    val map = toMutableMap()
-
-    ActionCategory.entries.forEach {
-        if(!map.containsKey(it)) {
-            map[it] = listOf()
-        }
-    }
-
-    return map
-}
-
-// Removes any duplicate actions
-fun Map<ActionCategory, List<Action>>.removeDuplicateActions(): Map<ActionCategory, List<Action>> {
-    val actions = mutableSetOf<Action>()
-
-    return ActionCategory.entries.associate { category ->
-        category to this[category]!!.filter { action ->
-            (!actions.contains(action)).apply { actions.add(action) }
-        }
-    }
-}
-
-// Adds any missing actions to the "More" section
-fun Map<ActionCategory, List<Action>>.ensureAllActionsPresent(): Map<ActionCategory, List<Action>> {
-    val map = toMutableMap()
-
-    val actionsPresent = mutableSetOf<Action>()
-    values.forEach { v -> actionsPresent.addAll(v) }
-
-    val actionsRequired = AllActions.toSet()
-
-    val actionsMissing = actionsRequired.subtract(actionsPresent)
-
-    if(actionsMissing.isNotEmpty()) {
-        map[ActionCategory.More] = map[ActionCategory.More]!! + actionsMissing.filter { it.shownInEditor }
-        map[ActionCategory.Disabled] = map[ActionCategory.Disabled]!! + actionsMissing.filter { !it.shownInEditor }
-    }
-
-    return map
-}
-
-// Flattens the map back to a list
-fun Map<ActionCategory, List<Action>>.flattenToActionEditorItems(): List<ActionEditorItem> {
-    val result = mutableListOf<ActionEditorItem>()
-
-    for (category in ActionCategory.entries) {
-        if (this.containsKey(category)) {
-            result.add(ActionEditorItem.Separator(category))
-            this[category]?.let { actions ->
-                result.addAll(actions.map {
-                    ActionEditorItem.Item(it)
-                })
-            }
-        }
-    }
-
-    return result
-
-}
-
-fun List<ActionEditorItem>.ensureWellFormed(): List<ActionEditorItem> {
-    var map = toActionMap()
-    map = map.ensureAllCategoriesPresent()
-    map = map.removeDuplicateActions()
-    map = map.ensureAllActionsPresent()
-    return map.flattenToActionEditorItems()
-}
-
-fun List<Action>.serializeActionListToString(): String = joinToString(separator = ",") { action ->
-    AllActionsMap.entries.find { it.value == action }!!.key
-}
-
-fun String.toActionList(): List<Action> = split(",").mapNotNull { AllActionsMap[it.trim()] }
-
-val DefaultActionSettings = mapOf(
-    ActionCategory.ActionKey to listOf(EmojiAction),
-    ActionCategory.PinnedKey to listOf(VoiceInputAction),
-    ActionCategory.Favorites to listOfNotNull(if(IsDebug) MemoryDebugAction else null, SwitchLanguageAction, UndoAction, RedoAction, TextEditAction, ClipboardHistoryAction, KeyboardModeAction),
-    ActionCategory.More to listOf(), // Remaining actions get populated automatically by ensureWellFormed
-    ActionCategory.Disabled to listOf(MemoryDebugAction, SystemVoiceInputAction, BugViewerAction)
-)
-
-val DefaultActionKey = DefaultActionSettings[ActionCategory.ActionKey]!!.firstOrNull()?.let {
-    ActionRegistry.actionToStringId(it)
-} ?: ""
-
-val ActionsSettings = SettingsKey(
-    stringPreferencesKey("actions_settings_map"),
-    DefaultActionSettings.flattenToActionEditorItems().ensureWellFormed().serializeActionEditorItemListToString()
-)
-
-val PinnedActions = SettingsKey(
-    stringPreferencesKey("pinned_actions_s"),
-    DefaultActionSettings[ActionCategory.PinnedKey]!!.serializeActionListToString()
-)
-
-val FavoriteActions = SettingsKey(
-    stringPreferencesKey("favorite_actions_s"),
-    DefaultActionSettings[ActionCategory.Favorites]!!.serializeActionListToString()
-)
-
-
-fun Context.updateSettingsWithNewActions(newActions: Map<ActionCategory, List<Action>>) {
-    val map = newActions.flattenToActionEditorItems().ensureWellFormed().toActionMap()
-
-    val actionKey = map[ActionCategory.ActionKey]?.firstOrNull()
-
-    val sharedPrefs = PreferenceUtils.getDefaultSharedPreferences(this)
-    sharedPrefs.edit {
-        putString(Settings.PREF_ACTION_KEY_ID, actionKey?.let {
-            ActionRegistry.actionToStringId(it)
-        } ?: "")
-    }
-
-    setSettingBlocking(ActionsSettings.key, map.flattenToActionEditorItems().serializeActionEditorItemListToString())
-
-    setSettingBlocking(PinnedActions.key, (map[ActionCategory.PinnedKey] ?: listOf()).serializeActionListToString())
-    setSettingBlocking(FavoriteActions.key, (map[ActionCategory.Favorites] ?: listOf()).serializeActionListToString())
-}
+/** The action at each end of the suggestion bar; empty for none. */
+val BarStartAction = SettingsKey(stringPreferencesKey("action_slot_bar_start"), ActionRegistry.actionToStringId(ClipboardHistoryAction))
+val BarEndAction = SettingsKey(stringPreferencesKey("action_slot_bar_end"), ActionRegistry.actionToStringId(VoiceInputAction))

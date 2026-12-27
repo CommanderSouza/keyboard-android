@@ -25,7 +25,6 @@ import kotlinx.serialization.json.Json
 import org.futo.inputmethod.latin.FoldStateProvider
 import org.futo.inputmethod.latin.LatinIME
 import org.futo.inputmethod.latin.settings.SettingsValues
-import org.futo.inputmethod.latin.uix.OldStyleActionsBar
 import org.futo.inputmethod.latin.uix.SettingsKey
 import org.futo.inputmethod.latin.uix.UixManager
 import org.futo.inputmethod.latin.uix.getSetting
@@ -588,11 +587,5 @@ class KeyboardSizingCalculator(val context: Context, val uixManager: UixManager)
         return 40.0f
     }
 
-    fun calculateTotalActionBarHeightPx(): Int =
-        when {
-            uixManager.actionsExpanded
-                    && (uixManager.currWindowActionWindow.value == null)
-                    && (context.getSetting(OldStyleActionsBar) == false) -> dp(2 * calculateSuggestionBarHeightDp())
-            else -> dp(calculateSuggestionBarHeightDp())
-        }
+    fun calculateTotalActionBarHeightPx(): Int = dp(calculateSuggestionBarHeightDp())
 }

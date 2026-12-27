@@ -6,4 +6,9 @@
     <string name="android_spell_checker_settings">Spell checker settings</string>
     <string name="setup_active_input_method">Please select Keyboard as your active input method.</string>
     <string name="modified_notice">A modified version of FUTO Keyboard, not made or supported by FUTO: it takes its colors and corners from Escale. Swipe typing is powered by FUTO Swipe.</string>
+    <string name="action_slot_bar_start">Beginning of the suggestion bar</string>
+    <string name="action_slot_bar_end">End of the suggestion bar</string>
+    <string name="action_slot_space_key">Key left of the space bar</string>
+    <string name="action_slot_none">None</string>
+    <string name="setup_welcome_text">Enable Keyboard as an input method to get started.</string>
 </resources>

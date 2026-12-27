@@ -176,6 +176,20 @@ fun useSharedPrefsBool(key: String, default: Boolean): DataStoreItem<Boolean> {
 }
 
 @Composable
+fun useSharedPrefsString(key: String, default: String): DataStoreItem<String> {
+    return useSharedPrefsGeneric(key, default,
+        get = { sharedPreferences, k, d ->
+            sharedPreferences.getString(k, d) ?: d
+        },
+        put = { sharedPreferences, k, v ->
+            sharedPreferences.edit {
+                putString(k, v)
+            }
+        }
+    )
+}
+
+@Composable
 fun useSharedPrefsInt(key: String, default: Int): DataStoreItem<Int> {
     return useSharedPrefsGeneric(key, default,
         get = { sharedPreferences, k, d ->

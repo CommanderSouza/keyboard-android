@@ -20,7 +20,8 @@ import org.futo.inputmethod.latin.uix.InfoDialog
 import org.futo.inputmethod.latin.uix.LocalNavController
 import org.futo.inputmethod.latin.uix.SettingsExporter.ExportingMenu
 import org.futo.inputmethod.latin.uix.actions.AllActions
-import org.futo.inputmethod.latin.uix.settings.pages.ActionEditorScreen
+import org.futo.inputmethod.latin.uix.settings.pages.ActionSlot
+import org.futo.inputmethod.latin.uix.settings.pages.ActionSlotScreen
 import org.futo.inputmethod.latin.uix.settings.pages.ActionsScreen
 import org.futo.inputmethod.latin.uix.settings.pages.AdvancedParametersScreen
 import org.futo.inputmethod.latin.uix.settings.pages.AlreadyPaidDialog
@@ -154,7 +155,9 @@ fun SettingsNavigator(
                 PersonalDictionaryLanguageList()
             }
             composable("advancedparams") { AdvancedParametersScreen(navController) }
-            composable("actionEdit") { ActionEditorScreen(navController) }
+            ActionSlot.entries.forEach { slot ->
+                composable(slot.navPath) { ActionSlotScreen(slot) }
+            }
             SettingsMenus.forEach { menu ->
                 if(menu.registerNavPath) composable(menu.navPath) { UserSettingsMenuScreen(menu) }
             }

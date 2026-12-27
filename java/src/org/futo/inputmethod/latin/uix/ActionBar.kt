@@ -9,7 +9,6 @@ import org.futo.inputmethod.latin.uix.theme.keyboardColors
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
-import android.util.Log
 import android.view.View
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.animateFloatAsState
@@ -35,7 +34,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -56,7 +54,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.MutableIntState
@@ -75,7 +72,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
@@ -85,7 +81,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -112,8 +107,6 @@ import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
-import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.intPreferencesKey
 import org.futo.inputmethod.engine.ExpandableSuggestionBarConfiguration
 import org.futo.inputmethod.latin.DisplayTop4Setting
 import org.futo.inputmethod.latin.R
@@ -124,11 +117,9 @@ import org.futo.inputmethod.latin.SuggestedWords.SuggestedWordInfo.KIND_TYPED
 import org.futo.inputmethod.latin.SuggestionBlacklist
 import org.futo.inputmethod.latin.common.Constants
 import org.futo.inputmethod.latin.suggestions.SuggestionStripViewListener
-import org.futo.inputmethod.latin.uix.actions.FavoriteActions
-import org.futo.inputmethod.latin.uix.actions.MoreActionsAction
-import org.futo.inputmethod.latin.uix.actions.PinnedActions
-import org.futo.inputmethod.latin.uix.actions.toActionList
-import org.futo.inputmethod.latin.uix.settings.useDataStore
+import org.futo.inputmethod.latin.uix.actions.AllActionsMap
+import org.futo.inputmethod.latin.uix.actions.BarEndAction
+import org.futo.inputmethod.latin.uix.actions.BarStartAction
 import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
 import org.futo.inputmethod.latin.uix.theme.LocalCompatEmojiFamily
 import org.futo.inputmethod.latin.uix.theme.LocalCompatEmojiTypeface
@@ -145,9 +136,9 @@ import kotlin.math.roundToInt
  * it with actions and new features.
  *
  * Example bar:
- * [>] word1 | word2 | word3 [mic]
+ * [clipboard] word1 | word2 | word3 [mic]
  *
- * The [>] button expands the action bar, replacing word predictions with actions the user can take.
+ * The button at each end is an action chosen in the settings.
  * Actions have little icons which perform an action. Some examples:
  * - Microphone: opens the voice input menu
  * - Undo/Redo
@@ -169,27 +160,6 @@ import kotlin.math.roundToInt
 
 val ActionBarHeight = 40.dp
 
-val ActionBarScrollIndexSetting = SettingsKey(
-    intPreferencesKey("action_bar_scroll_index"),
-    0
-)
-
-val ActionBarScrollOffsetSetting = SettingsKey(
-    intPreferencesKey("action_bar_scroll_offset"),
-    0
-)
-
-val ActionBarExpanded = SettingsKey(
-    booleanPreferencesKey("actionExpanded"),
-    false
-)
-
-val OldStyleActionsBar = SettingsKey(
-    booleanPreferencesKey("oldActionBar"),
-    false
-)
-
-
 interface ImportantNotice {
     @Composable fun getText(): String
     fun onDismiss(context: Context, auto: Boolean = false)
@@ -200,8 +170,8 @@ interface ImportantNotice {
 val suggestionStylePrimary = TextStyle(
     fontFamily = FontFamily.SansSerif,
     fontWeight = FontWeight.Medium,
-    fontSize = 18.sp,
-    lineHeight = 26.sp,
+    fontSize = 16.sp,
+    lineHeight = 24.sp,
     letterSpacing = 0.5.sp,
     //textAlign = TextAlign.Center
 )
@@ -209,8 +179,8 @@ val suggestionStylePrimary = TextStyle(
 val suggestionStyleAlternative = TextStyle(
     fontFamily = FontFamily.SansSerif,
     fontWeight = FontWeight.Normal,
-    fontSize = 18.sp,
-    lineHeight = 26.sp,
+    fontSize = 16.sp,
+    lineHeight = 24.sp,
     letterSpacing = 0.5.sp,
     //textAlign = TextAlign.Center
 )
@@ -541,31 +511,6 @@ fun RowScope.SuggestionItems(words: SuggestedWords, onClick: (i: Int) -> Unit, o
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun LazyItemScope.ActionItem(idx: Int, action: Action, onSelect: (Action) -> Unit, onLongSelect: (Action) -> Unit) {
-    val width = 56.dp
-
-    val modifier = Modifier
-        .width(width)
-        .fillMaxHeight()
-
-    val contentCol = LocalKeyboardScheme.current.onBackground
-
-    Box(modifier = modifier
-        .clip(rounded(28.dp))
-        .combinedClickable(
-            onLongClick = action.altPressImpl?.let { { onLongSelect(action) } },
-            onClick = { onSelect(action) }), contentAlignment = Center) {
-        Icon(
-            painter = painterResource(id = action.icon),
-            contentDescription = stringResource(action.name),
-            tint = contentCol,
-            modifier = Modifier.size(20.dp),
-        )
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
 fun ActionItemSmall(action: Action, onSelect: (Action) -> Unit, onLongSelect: (Action) -> Unit) {
     val bgCol = LocalKeyboardScheme.current.keyboardContainer
     val fgCol = LocalKeyboardScheme.current.onKeyboardContainer
@@ -594,103 +539,6 @@ fun ActionItemSmall(action: Action, onSelect: (Action) -> Unit, onLongSelect: (A
 }
 
 
-@Composable
-fun ActionItems(onSelect: (Action) -> Unit, onLongSelect: (Action) -> Unit) {
-    val context = LocalContext.current
-    val lifecycle = LocalLifecycleOwner.current
-    val actions = if(!LocalInspectionMode.current) {
-        useDataStoreValue(FavoriteActions)
-    } else {
-        FavoriteActions.default
-    }
-
-    val scrollItemIndex = if(LocalInspectionMode.current) { 0 } else {
-        remember {
-            context.getSettingBlocking(ActionBarScrollIndexSetting)
-        }
-    }
-
-    val scrollItemOffset = if(LocalInspectionMode.current) { 0 } else {
-        remember {
-            context.getSettingBlocking(ActionBarScrollOffsetSetting)
-        }
-    }
-
-    val actionItems = remember(actions) {
-        actions.toActionList().toSet().toList()
-    }
-
-    val lazyListState = rememberLazyListState(scrollItemIndex, scrollItemOffset)
-
-    DisposableEffect(Unit) {
-        onDispose {
-            lifecycle.deferSetSetting(context, ActionBarScrollIndexSetting, lazyListState.firstVisibleItemIndex)
-            lifecycle.deferSetSetting(context, ActionBarScrollOffsetSetting, lazyListState.firstVisibleItemScrollOffset)
-        }
-    }
-
-    val gradientColor = LocalKeyboardScheme.current.keyboardSurfaceDim
-
-    val drawLeftGradient = remember { derivedStateOf { lazyListState.firstVisibleItemIndex > 0 } }
-    val drawRightGradient = remember(actionItems) { derivedStateOf {
-        lazyListState.layoutInfo.visibleItemsInfo.isNotEmpty()
-                && actionItems.isNotEmpty()
-                && (lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.key != actionItems.lastOrNull()?.name)
-    } }
-
-    Box(Modifier.safeKeyboardPadding()) {
-        LazyRow(state = lazyListState) {
-            item {
-                ActionItemSmall(action = MoreActionsAction, onSelect = {
-                    onSelect(MoreActionsAction)
-                }, onLongSelect = { })
-
-            }
-            items(actionItems.size, key = { actionItems[it].name }) {
-                ActionItem(it, actionItems[it], onSelect, onLongSelect)
-            }
-        }
-
-
-        if(drawLeftGradient.value) {
-            Canvas(modifier = Modifier
-                .fillMaxHeight()
-                .width(72.dp)
-                .align(Alignment.CenterStart)) {
-                for(i in 0 until 1) {
-                    drawRect(
-                        Brush.linearGradient(
-                            0.0f to gradientColor,
-                            1.0f to Color.Transparent,
-                            start = Offset.Zero,
-                            end = Offset(Float.POSITIVE_INFINITY, 0.0f)
-                        )
-                    )
-                }
-            }
-        }
-
-        if(drawRightGradient.value) {
-            Canvas(modifier = Modifier
-                .fillMaxHeight()
-                .width(72.dp)
-                .align(Alignment.CenterEnd)) {
-                for(i in 0 until 1) {
-                    drawRect(
-                        Brush.linearGradient(
-                            0.0f to Color.Transparent,
-                            1.0f to gradientColor,
-                            start = Offset.Zero,
-                            end = Offset(Float.POSITIVE_INFINITY, 0.0f)
-                        )
-                    )
-                }
-            }
-        }
-    }
-}
-
-
 /** The filled background of a small round button, which gets corners as the launcher's roundness does. */
 private fun DrawScope.drawButton(color: Color, radius: Dp) = drawRoundRect(
     color = color,
@@ -698,40 +546,6 @@ private fun DrawScope.drawButton(color: Color, radius: Dp) = drawRoundRect(
     size = Size(radius.toPx() * 2f, radius.toPx() * 2f),
     cornerRadius = CornerRadius(EscaleTheme.scaled(radius).toPx())
 )
-
-@Composable
-fun ExpandActionsButton(isActionsOpen: Boolean, onClick: () -> Unit) {
-    val bgCol = LocalKeyboardScheme.current.keyboardContainer
-    val fgCol = LocalKeyboardScheme.current.onKeyboardContainer
-
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier
-            .width(42.dp)
-            .rotate(
-                if (isActionsOpen) {
-                    -90.0f
-                } else {
-                    0.0f
-                }
-            )
-            .fillMaxHeight()
-            .drawBehind {
-                drawButton(bgCol, 16.dp)
-            },
-
-        colors = IconButtonDefaults.iconButtonColors(contentColor = fgCol)
-    ) {
-        Icon(
-            painter = painterResource(id = R.drawable.chevron_right),
-            contentDescription = stringResource(
-                if (!isActionsOpen) R.string.keyboard_actionbar_expand_actions_talkback
-                else R.string.keyboard_actionbar_collapse_actions_talkback
-            ),
-            Modifier.size(20.dp)
-        )
-    }
-}
 
 @Composable
 fun ImportantNoticeView(
@@ -772,21 +586,12 @@ fun ImportantNoticeView(
     }
 }
 
+/** The button of the action chosen for one end of the bar, if any. */
 @Composable
-fun RowScope.PinnedActionItems(onSelect: (Action) -> Unit, onLongSelect: (Action) -> Unit) {
-    val actions = if(!LocalInspectionMode.current) {
-        useDataStoreValue(PinnedActions)
-    } else {
-        PinnedActions.default
-    }
+private fun ActionSlotButton(slot: SettingsKey<String>, onSelect: (Action) -> Unit, onLongSelect: (Action) -> Unit) {
+    val id = if(LocalInspectionMode.current) slot.default else useDataStoreValue(slot)
 
-    val actionItems = remember(actions) {
-        actions.toActionList()
-    }
-
-    actionItems.forEach {
-        ActionItemSmall(it, onSelect, onLongSelect)
-    }
+    AllActionsMap[id]?.let { ActionItemSmall(it, onSelect, onLongSelect) }
 }
 
 @Composable
@@ -809,50 +614,20 @@ fun ActionBar(
     onActionActivated: (Action) -> Unit,
     onActionAltActivated: (Action) -> Unit,
     inlineSuggestions: List<MutableState<View?>>,
-    isActionsExpanded: Boolean,
-    toggleActionsExpanded: () -> Unit,
     importantNotice: ImportantNotice? = null,
     keyboardManagerForAction: KeyboardManagerForAction? = null,
     quickClipState: QuickClipState? = null,
     onQuickClipDismiss: () -> Unit = {},
-    needToUseExpandableSuggestionUi: Boolean = false,
     loading: Boolean = false,
 ) {
     val view = LocalView.current
-    val context = LocalContext.current
-
-    val oldActionBar = useDataStore(OldStyleActionsBar)
-
-    val useDoubleHeight = isActionsExpanded && oldActionBar.value == false
 
     Column(Modifier
-        .height(
-            ActionBarHeight * (if (useDoubleHeight) 2 else 1).let {
-                if(needToUseExpandableSuggestionUi) {
-                    it - 1
-                } else {
-                    it
-                }
-            }
-        )
+        .height(ActionBarHeight)
         .semantics {
             testTag = "ActionBar"
             testTagsAsResourceId = true
         }) {
-        if(isActionsExpanded && !oldActionBar.value) {
-            ActionSep()
-
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1.0f),
-                color = LocalKeyboardScheme.current.keyboardSurfaceDim//actionBarColor()
-            ) {
-                ActionItems(onActionActivated, onActionAltActivated)
-            }
-        }
-
-        if(needToUseExpandableSuggestionUi) return@Column
         ActionSep()
 
         Surface(
@@ -861,62 +636,47 @@ fun ActionBar(
                 .weight(1.0f), color = actionBarColor()
         ) {
             Row(Modifier.safeKeyboardPadding()) {
-                ExpandActionsButton(isActionsExpanded) {
-                    toggleActionsExpanded()
+                ActionSlotButton(BarStartAction, onActionActivated, onActionAltActivated)
 
-                    keyboardManagerForAction?.performHapticAndAudioFeedback(
-                        Constants.CODE_TAB,
-                        view
-                    )
-                }
-
-                if(oldActionBar.value && isActionsExpanded) {
-                    Box(modifier = Modifier
-                        .weight(1.0f)
-                        .fillMaxHeight()) {
-                        ActionItems(onActionActivated, onActionAltActivated)
-                    }
+                if (importantNotice != null) {
+                    ImportantNoticeView(importantNotice)
                 } else {
-                    if (importantNotice != null) {
-                        ImportantNoticeView(importantNotice)
+                    if(loading) {
+                        Spacer(Modifier.weight(1.0f))
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(32.dp).align(CenterVertically),
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(Modifier.weight(1.0f))
+                    } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                        && inlineSuggestions.isNotEmpty()
+                    ) {
+                        InlineSuggestions(inlineSuggestions)
+                    } else if(quickClipState != null) {
+                        QuickClipView(quickClipState, onQuickClipDismiss)
+                    } else if (words != null) {
+                        SuggestionItems(
+                            words,
+                            onClick = {
+                                suggestionStripListener.pickSuggestionManually(
+                                    words.getInfo(it)
+                                )
+                                keyboardManagerForAction?.performHapticAndAudioFeedback(
+                                    Constants.CODE_TAB,
+                                    view
+                                )
+                            },
+                            onLongClick = {
+                                suggestionStripListener.requestForgetWord(
+                                    words.getInfo(it)
+                                )
+                            })
                     } else {
-                        if(loading) {
-                            Spacer(Modifier.weight(1.0f))
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(32.dp).align(CenterVertically),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(Modifier.weight(1.0f))
-                        } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                            && inlineSuggestions.isNotEmpty()
-                        ) {
-                            InlineSuggestions(inlineSuggestions)
-                        } else if(quickClipState != null) {
-                            QuickClipView(quickClipState, onQuickClipDismiss)
-                        } else if (words != null) {
-                            SuggestionItems(
-                                words,
-                                onClick = {
-                                    suggestionStripListener.pickSuggestionManually(
-                                        words.getInfo(it)
-                                    )
-                                    keyboardManagerForAction?.performHapticAndAudioFeedback(
-                                        Constants.CODE_TAB,
-                                        view
-                                    )
-                                },
-                                onLongClick = {
-                                    suggestionStripListener.requestForgetWord(
-                                        words.getInfo(it)
-                                    )
-                                })
-                        } else {
-                            Spacer(modifier = Modifier.weight(1.0f))
-                        }
+                        Spacer(modifier = Modifier.weight(1.0f))
+                    }
 
-                        if(inlineSuggestions.isEmpty()) {
-                            PinnedActionItems(onActionActivated, onActionAltActivated)
-                        }
+                    if(inlineSuggestions.isEmpty()) {
+                        ActionSlotButton(BarEndAction, onActionActivated, onActionAltActivated)
                     }
                 }
             }
@@ -1203,15 +963,14 @@ private fun RowScope.InlineCandidates(
     suggestionsExpansion: MutableFloatState,
     keyboardHeight: Int,
     lazyListState: LazyListState,
-    isActionsExpanded: Boolean,
-    toggleActionsExpanded: () -> Unit,
+    onActionActivated: (Action) -> Unit,
+    onActionAltActivated: (Action) -> Unit,
     closeActionWindow: (() -> Unit)?,
     suggestionStripListener: SuggestionStripViewListener,
     wordList: List<SuggestedWordInfo>,
     widths: CachedCharacterWidthValues,
     extraSpaceForFirstItem: Boolean,
 ) {
-    val view = LocalView.current
     val expandHeight = with(LocalDensity.current) { 120.dp.toPx().coerceAtMost(keyboardHeight / 2.0f) }
     Box(Modifier.weight(1.0f).fillMaxHeight()) {
         LazyRow(
@@ -1242,18 +1001,10 @@ private fun RowScope.InlineCandidates(
             state = lazyListState
         ) {
             item {
-                val manager = LocalManager.current
                 if(closeActionWindow != null) {
                     CloseActionWindowButton(closeActionWindow)
                 } else {
-                    ExpandActionsButton(isActionsExpanded) {
-                        toggleActionsExpanded()
-
-                        manager.performHapticAndAudioFeedback(
-                            Constants.CODE_TAB,
-                            view
-                        )
-                    }
+                    ActionSlotButton(BarStartAction, onActionActivated, onActionAltActivated)
                 }
             }
             itemsIndexed(wordList) { i, it ->
@@ -1300,7 +1051,7 @@ private fun measureWord(density: Density, widths: CachedCharacterWidthValues, wo
     return (wordWidth + with(density) { 10.dp.toPx() } + extraDescWidth).coerceAtLeast(minWidth).toInt()
 }
 
-const val START_OF_CANDIDATES = 1 // The 0th element is the show/hide action bar button
+const val START_OF_CANDIDATES = 1 // The 0th element is the action at the start of the bar
 
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class,
     ExperimentalLayoutApi::class
@@ -1309,8 +1060,8 @@ const val START_OF_CANDIDATES = 1 // The 0th element is the show/hide action bar
 fun BoxScope.ActionBarWithExpandableCandidates(
     words: SuggestedWords?,
     suggestionStripListener: SuggestionStripViewListener,
-    isActionsExpanded: Boolean,
-    toggleActionsExpanded: () -> Unit,
+    onActionActivated: (Action) -> Unit,
+    onActionAltActivated: (Action) -> Unit,
     closeActionWindow: (() -> Unit)?,
     keyboardOffset: MutableIntState? = null,
     keyboardHeight: Int = 1000,
@@ -1411,8 +1162,8 @@ fun BoxScope.ActionBarWithExpandableCandidates(
                         suggestionsExpansion,
                         keyboardHeight,
                         lazyListState,
-                        isActionsExpanded,
-                        toggleActionsExpanded,
+                        onActionActivated,
+                        onActionAltActivated,
                         closeActionWindow,
                         suggestionStripListener,
                         wordList,
@@ -1600,8 +1351,6 @@ fun PreviewActionBarWithSuggestions(dark: Boolean = true) {
             onActionActivated = { },
             onActionAltActivated = { },
             inlineSuggestions = listOf(),
-            isActionsExpanded = false,
-            toggleActionsExpanded = { },
         )
     }
 }
@@ -1614,8 +1363,8 @@ fun PreviewActionBarWithExpandableCandidatesExtraSpace(dark: Boolean = true) {
             ActionBarWithExpandableCandidates(
                 words = japaneseSuggestedWords,
                 suggestionStripListener = ExampleListener(),
-                isActionsExpanded = false,
-                toggleActionsExpanded = { },
+                onActionActivated = { },
+                onActionAltActivated = { },
                 closeActionWindow = null,
                 expandableSuggestionCfg = ExpandableSuggestionBarConfiguration(true, true)
             )
@@ -1631,8 +1380,8 @@ fun PreviewActionBarWithExpandableCandidatesNoExtraSpace(dark: Boolean = true) {
             ActionBarWithExpandableCandidates(
                 words = japaneseSuggestedWords,
                 suggestionStripListener = ExampleListener(),
-                isActionsExpanded = false,
-                toggleActionsExpanded = { },
+                onActionActivated = { },
+                onActionAltActivated = { },
                 closeActionWindow = null,
                 expandableSuggestionCfg = ExpandableSuggestionBarConfiguration(true, false)
             )
@@ -1650,8 +1399,6 @@ fun PreviewActionBarWithQuickClip(dark: Boolean = true) {
             onActionActivated = { },
             onActionAltActivated = { },
             inlineSuggestions = listOf(),
-            isActionsExpanded = false,
-            toggleActionsExpanded = { },
             quickClipState = QuickClipState(
                 texts = listOf(
                     QuickClipItem(QuickClipKind.EmailAddress, "keyboard@futo.org", 0),
@@ -1677,8 +1424,6 @@ fun PreviewActionBarWithNotice(dark: Boolean = true) {
             onActionActivated = { },
             onActionAltActivated = { },
             inlineSuggestions = listOf(),
-            isActionsExpanded = true,
-            toggleActionsExpanded = { },
             importantNotice = object : ImportantNotice {
                 @Composable
                 override fun getText(): String {
@@ -1702,8 +1447,6 @@ fun PreviewActionBarWithEmptySuggestions(dark: Boolean = true) {
             onActionActivated = { },
             onActionAltActivated = { },
             inlineSuggestions = listOf(),
-            isActionsExpanded = true,
-            toggleActionsExpanded = { },
         )
     }
 }
@@ -1718,25 +1461,7 @@ fun PreviewActionBarLoading(dark: Boolean = true) {
             onActionActivated = { },
             onActionAltActivated = { },
             inlineSuggestions = listOf(),
-            isActionsExpanded = true,
-            toggleActionsExpanded = { },
             loading = true
-        )
-    }
-}
-
-@Composable
-@Preview
-fun PreviewExpandedActionBar(dark: Boolean = true) {
-    UixThemeWrapper(keyboardColors(LocalContext.current, dark)) {
-        ActionBar(
-            words = exampleSuggestedWordsEmpty,
-            suggestionStripListener = ExampleListener(),
-            onActionActivated = { },
-            onActionAltActivated = { },
-            inlineSuggestions = listOf(),
-            isActionsExpanded = true,
-            toggleActionsExpanded = { },
         )
     }
 }
@@ -1780,13 +1505,6 @@ fun PreviewActionBarLoadingDynamicLight() {
 @RequiresApi(Build.VERSION_CODES.S)
 @Composable
 @Preview
-fun PreviewExpandedActionBarDynamicLight() {
-    PreviewExpandedActionBar(dark = false)
-}
-
-@RequiresApi(Build.VERSION_CODES.S)
-@Composable
-@Preview
 fun PreviewActionBarWithSuggestionsDynamicDark() {
     PreviewActionBarWithSuggestions(dark = true)
 }
@@ -1805,9 +1523,3 @@ fun PreviewActionBarLoadingDynamicDark() {
     PreviewActionBarLoading(dark = true)
 }
 
-@RequiresApi(Build.VERSION_CODES.S)
-@Composable
-@Preview
-fun PreviewExpandedActionBarDynamicDark() {
-    PreviewExpandedActionBar(dark = true)
-}

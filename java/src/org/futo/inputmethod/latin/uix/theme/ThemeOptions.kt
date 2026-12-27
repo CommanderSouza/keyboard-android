@@ -33,6 +33,6 @@ internal fun keyboardColors(scheme: ColorScheme, dark: Boolean, roundness: Float
         keyboardContainerPressed = scheme.outline.copy(alpha = 0.33f),
         onKeyboardContainerPressed = Color.Transparent,
         hintColor = null,
-        advancedThemeOptions = AdvancedThemeOptions(keyRoundness = roundness),
+        advancedThemeOptions = AdvancedThemeOptions(keyRoundness = roundness, textSizeMultiplier = 0.9f, hintSizeMultiplier = 0.9f),
     ),
 )

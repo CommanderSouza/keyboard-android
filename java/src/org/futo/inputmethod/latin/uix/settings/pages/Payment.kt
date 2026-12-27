@@ -461,7 +461,7 @@ fun PaymentScreen(
         Spacer(Modifier.height(8.dp))
 
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Center) {
-            Icon(painterResource(id = R.drawable.keyboard_icon), contentDescription = null, tint = MaterialTheme.colorScheme.onBackground)
+            Icon(painterResource(id = R.drawable.keyboard_icon_monochrome), contentDescription = null, tint = MaterialTheme.colorScheme.onBackground)
         }
 
         Spacer(Modifier.height(8.dp))

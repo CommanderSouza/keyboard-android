@@ -384,8 +384,6 @@ dependencies {
     unstableImplementation 'ch.acra:acra-mail:5.14.2'
     unstableImplementation 'ch.acra:acra-dialog:5.14.2'
 
-    implementation 'sh.calvin.reorderable:reorderable:3.0.0'
-
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0'
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.13.0'
 

@@ -50,7 +50,7 @@ fun SetupContainer(inner: @Composable () -> Unit) {
                 .weight(0.75f)
         ) {
             Icon(
-                painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                painter = painterResource(id = R.drawable.keyboard_icon_monochrome),
                 contentDescription = null,
                 modifier = Modifier
                     .matchParentSize()
