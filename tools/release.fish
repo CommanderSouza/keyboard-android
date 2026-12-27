@@ -1,6 +1,6 @@
 #!/usr/bin/env fish
 # Publishes the version in build.gradle: a signed release APK, a git tag, and a
-# release with the APK on Disroot and GitHub (for Obtainium). Codeberg gets the code.
+# release with the APK on Disroot and GitHub (for Obtainium).
 #
 #   fish tools/release.fish
 #
@@ -39,21 +39,10 @@ end
 test $tagged = true; or git tag -a $tag -m "Keyboard $ver"
 git push origin main $tag; or exit 1
 
-# The mirrors only ever get what Disroot has. GitHub carries the APK for Obtainium, as Disroot asks for a
-# login; Codeberg gets the code alone.
-set cache $HOME/.local/state/codeberg-mirrors/keyboard-android.git
-if not test -d $cache
-    git clone -q --mirror ssh://git@git.disroot.org/souzaricardo/keyboard-android.git $cache
-    # Codeberg's host keys are kept apart from ~/.ssh, as for every mirror cache.
-    git -C $cache config core.sshCommand "ssh -o UserKnownHostsFile=$HOME/.local/state/codeberg-mirrors/known_hosts -o StrictHostKeyChecking=yes"
-end
-# Disroot asks for a login over HTTPS, so this reads it as every push does.
-git -C $cache -c core.sshCommand=ssh fetch -q --prune origin; or exit 1
-# Git reads the token itself, so it is in no command line.
+# GitHub carries the APK for Obtainium, as Disroot asks for a login. Codeberg gets nothing: the history
+# of FUTO Keyboard is larger than the space left there. Git reads the token itself, so it is in no command line.
 set login '!f() { echo username=CommanderSouza; echo "password=$(cat ~/.secrets/github.token)"; }; f'
-git -C $cache -c credential.helper= -c credential.helper=$login push -q https://github.com/CommanderSouza/keyboard-android.git main $tag; or exit 1
-git -C $cache push -q git@codeberg.org:souzaricardo/keyboard-android.git main $tag
-or echo "Codeberg did not take the code: go on without it." >&2
+git -c credential.helper= -c credential.helper=$login push -q https://github.com/CommanderSouza/keyboard-android.git main $tag; or exit 1
 
 set notes "Keyboard $ver. Install or update with Obtainium, or download the APK below."
 set data (printf '{"tag_name":"%s","name":"%s","body":"%s"}' $tag $ver $notes)

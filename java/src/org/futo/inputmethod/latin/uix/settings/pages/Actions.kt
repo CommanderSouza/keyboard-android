@@ -32,9 +32,6 @@ import org.futo.inputmethod.latin.uix.settings.UserSetting
 import org.futo.inputmethod.latin.uix.settings.UserSettingsMenu
 import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.settings.useSharedPrefsString
-import org.futo.inputmethod.latin.uix.settings.userSettingDecorationOnly
-import org.futo.inputmethod.latin.uix.settings.userSettingNavigationItem
-import org.futo.inputmethod.latin.uix.urlEncode
 
 /** The places on the keyboard that hold one action each, chosen here. */
 enum class ActionSlot(@StringRes val title: Int, val setting: @Composable () -> DataStoreItem<String>) {
@@ -59,17 +56,6 @@ val ActionsScreen = UserSettingsMenu(
                 style = NavigationItemStyle.HomeTertiary,
                 navigate = { navController!!.navigate(slot.navPath) },
                 icon = painterResource(action?.icon ?: R.drawable.close)
-            )
-        }
-    } + userSettingDecorationOnly {
-        ScreenTitle(stringResource(R.string.action_settings_action_settings))
-    } + AllActionsMap.mapNotNull { v ->
-        v.value.settingsMenu?.let {
-            userSettingNavigationItem(
-                title = v.value.name,
-                style = NavigationItemStyle.HomeTertiary,
-                navigateTo = "actions/" + v.key.urlEncode(),
-                icon = v.value.icon
             )
         }
     }

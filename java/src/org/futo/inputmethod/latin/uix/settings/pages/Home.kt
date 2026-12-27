@@ -32,6 +32,7 @@ import androidx.navigation.compose.rememberNavController
 import org.futo.inputmethod.latin.ATLCompat
 import org.futo.inputmethod.latin.BuildConfig
 import org.futo.inputmethod.latin.R
+import org.futo.inputmethod.latin.uix.actions.clipboard.ClipboardHistoryAction
 import org.futo.inputmethod.latin.uix.LocalNavController
 import org.futo.inputmethod.latin.uix.SYSTEM_VOICE_INPUT_PACKAGE
 import org.futo.inputmethod.latin.uix.TextEditPopupActivity
@@ -120,6 +121,13 @@ val HomeScreenLite = UserSettingsMenu(
             style = NavigationItemStyle.HomeSecondary,
             navigateTo = "actions",
             icon = R.drawable.smile
+        ),
+
+        userSettingNavigationItem(
+            title = R.string.action_clipboard_manager_title,
+            style = NavigationItemStyle.HomeSecondary,
+            navigateTo = ClipboardHistoryAction.settingsMenu!!.navPath,
+            icon = R.drawable.clipboard_manager
         ),
 
         //if(!isPaid) {

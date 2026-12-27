@@ -610,6 +610,11 @@ public class KeyboardView extends View {
                 iconWidth = (int)size;
             }
 
+            // The action beside the space bar, a little smaller than the shift and delete icons.
+            if (key.getCode() >= Constants.CODE_ACTION_0 && key.getCode() <= Constants.CODE_ACTION_MAX) {
+                iconWidth = iconWidth * 4 / 5;
+            }
+
             iconHeight = iconWidth;
 
             final int iconY;
