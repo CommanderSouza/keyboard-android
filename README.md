@@ -15,6 +15,7 @@ Typing, swiping, predictions, voice input and languages are FUTO's, unchanged. I
 - **Settings** drawn as Escale draws its own. There is no launcher icon: open them from Escale's
   settings, or from Android's own keyboard settings.
 - **Three actions**, one at each end of the suggestion bar and one left of the space bar, each chosen in the settings.
+- **Voice input in Portuguese and most other languages** out of the box, with FUTO's multilingual model.
 - **Its own name, icon and app ID**, so it installs beside FUTO Keyboard.
 - **No crash reports or update checks**: both went to FUTO, who should not get them from a fork.
 
@@ -30,7 +31,8 @@ cd keyboard-android
 mise exec -- ./gradlew assembleStableDebug
 ```
 
-It needs the Android SDK with NDK 28.2.13676358 and CMake. `fish tools/release.fish` publishes the version in
+It needs the Android SDK with NDK 28.2.13676358 and CMake. The first build downloads the voice
+model (82 MB) and checks it. `fish tools/release.fish` publishes the version in
 `build.gradle`, signed with the key in `~/.secrets/`.
 
 ## License
@@ -45,4 +47,6 @@ Project are Apache-2.0, see [NOTICE](NOTICE).
 - [FUTO Keyboard](https://github.com/futo-org/android-keyboard) by FUTO and its contributors: nearly all of this app.
 - [LatinIME](https://android.googlesource.com/platform/packages/inputmethods/LatinIME) (Apache-2.0) by the Android
   Open Source Project: where FUTO's began.
+- [FUTO's Whisper models](https://huggingface.co/futo-org/acft-whisper-base) (Apache-2.0), made from OpenAI's
+  [Whisper](https://github.com/openai/whisper) (MIT): voice input.
 - Everyone listed in the app under Credits.

@@ -338,11 +338,10 @@ android {
     buildFeatures {
         compose true
         viewBinding true
-        mlModelBinding true
         buildConfig true
     }
     androidResources {
-        noCompress 'dict'
+        noCompress 'dict', 'bin'
     }
     lint {
         checkReleaseBuilds false

@@ -1,10 +1,6 @@
 package org.futo.voiceinput.shared.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -28,15 +24,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -48,14 +41,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import org.futo.voiceinput.shared.R
 import org.futo.voiceinput.shared.types.MagnitudeState
 import org.futo.voiceinput.shared.ui.theme.Typography
@@ -84,48 +78,7 @@ fun AnimatedRecognizeCircle(magnitude: MutableFloatState = mutableFloatStateOf(0
 }
 
 @Composable
-private fun FakeToast(modifier: Modifier, message: String?) {
-    val visible = remember { mutableStateOf(false) }
-
-    LaunchedEffect(message) {
-        if(message != null) {
-            visible.value = true
-            delay(2500L)
-            visible.value = false
-        } else {
-            visible.value = false
-        }
-    }
-
-    if(message != null) {
-        AnimatedVisibility(
-            visible = visible.value,
-            modifier = modifier
-                .alpha(0.9f)
-                .background(MaterialTheme.colorScheme.surfaceDim, RoundedCornerShape(100))
-                .padding(16.dp),
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            Box {
-                Text(message, modifier = Modifier.align(Alignment.Center), style = Typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
-            }
-        }
-    }
-}
-
-@Composable
 private fun BoxScope.BluetoothToggleIcon(device: MutableState<MicrophoneDeviceState>? = null) {
-    FakeToast(modifier = Modifier.align(Alignment.BottomCenter).offset(y = (-16).dp),
-        message = if(device?.value?.bluetoothActive == true) {
-            stringResource(R.string.using_bluetooth_mic, device.value.deviceName)
-        } else if(device?.value?.bluetoothAvailable == true || device?.value?.bluetoothPreferredByUser == true) {
-            stringResource(R.string.using_built_in_mic, device.value.deviceName)
-        } else {
-            null
-        }
-    )
-
     if(device?.value?.bluetoothAvailable == true) {
         val bluetoothColor = MaterialTheme.colorScheme.primary
         val iconColor = if(device.value.bluetoothActive) {
@@ -178,26 +131,21 @@ fun InnerRecognize(
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         AnimatedRecognizeCircle(magnitude = magnitude)
 
-        Icon(
-            painter = painterResource(R.drawable.mic_2_),
-            contentDescription = stringResource(R.string.stop_recording),
-            modifier = Modifier.size(48.dp),
-            tint = MaterialTheme.colorScheme.onPrimaryContainer
+        // The icon says it all; the words are only for a screen reader.
+        val blocked = state.value == MagnitudeState.MIC_MAY_BE_BLOCKED
+        val description = stringResource(
+            when (state.value) {
+                MagnitudeState.NOT_TALKED_YET -> R.string.stop_recording
+                MagnitudeState.MIC_MAY_BE_BLOCKED -> R.string.no_audio_detected_is_your_microphone_blocked
+                MagnitudeState.TALKING -> R.string.listening
+            }
         )
 
-        val text = when (state.value) {
-            MagnitudeState.NOT_TALKED_YET -> stringResource(R.string.try_saying_something)
-            MagnitudeState.MIC_MAY_BE_BLOCKED -> stringResource(R.string.no_audio_detected_is_your_microphone_blocked)
-            MagnitudeState.TALKING -> stringResource(R.string.listening)
-        }
-
-        Text(
-            text,
-            modifier = Modifier
-                .fillMaxWidth()
-                .offset(x = 0.dp, y = 48.dp),
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurface
+        Icon(
+            painter = painterResource(if (blocked) R.drawable.mic_off else R.drawable.mic_2_),
+            contentDescription = description,
+            modifier = Modifier.size(48.dp),
+            tint = if (blocked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onPrimaryContainer
         )
 
         BluetoothToggleIcon(device)
@@ -206,13 +154,12 @@ fun InnerRecognize(
 
 
 @Composable
-fun ColumnScope.RecognizeLoadingCircle(text: String = "Initializing...") {
+fun RecognizeLoadingCircle() {
+    val description = stringResource(R.string.processing)
     CircularProgressIndicator(
-        modifier = Modifier.align(Alignment.CenterHorizontally),
+        modifier = Modifier.size(48.dp).semantics { contentDescription = description },
         color = MaterialTheme.colorScheme.primary
     )
-    Spacer(modifier = Modifier.height(8.dp))
-    Text(text, modifier = Modifier.align(Alignment.CenterHorizontally))
 }
 
 @Composable

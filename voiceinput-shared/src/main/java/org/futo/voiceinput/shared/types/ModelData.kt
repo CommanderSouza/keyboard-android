@@ -77,36 +77,6 @@ private fun tryOpenDownloadedModel(file: File): MappedByteBuffer {
     ).load()
 }
 
-@Throws(IOException::class)
-private fun Context.tryOpenDownloadedModel(pathStr: String): MappedByteBuffer {
-    return tryOpenDownloadedModel(File(filesDir, pathStr))
-}
-
-internal class ModelDownloadable(
-    override val name: Int,
-    val ggmlFile: String,
-    val checksum: String
-) : ModelLoader {
-    override fun exists(context: Context): Boolean {
-        return getRequiredDownloadList(context).isEmpty()
-    }
-
-    override fun getRequiredDownloadList(context: Context): List<String> {
-        return listOf(ggmlFile).filter {
-            !File(context.filesDir, it).exists()
-        }
-    }
-
-    override fun loadGGML(context: Context): WhisperGGML {
-        val file = context.tryOpenDownloadedModel(ggmlFile)
-        return WhisperGGML(file)
-    }
-
-    override fun key(context: Context): Any {
-        return "Downloadable$ggmlFile$checksum"
-    }
-}
-
 public class ModelFileFile(
     override val name: Int,
     val file: File,

@@ -9,11 +9,6 @@ val ENABLE_SOUND = SettingsKey(
     default = true
 )
 
-val VERBOSE_PROGRESS = SettingsKey(
-    key = booleanPreferencesKey("verbose_progress"),
-    default = false
-)
-
 val ENABLE_ENGLISH = SettingsKey(
     key = booleanPreferencesKey("enable_english"),
     default = true

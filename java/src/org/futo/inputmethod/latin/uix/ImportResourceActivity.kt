@@ -63,7 +63,8 @@ import org.futo.inputmethod.latin.utils.SubtypeLocaleUtils
 import org.futo.inputmethod.latin.utils.ZipFileHelper
 import org.futo.inputmethod.latin.xlm.ModelPaths
 import org.futo.inputmethod.updates.openURI
-import org.futo.voiceinput.shared.BUILTIN_ENGLISH_MODEL
+import org.futo.voiceinput.shared.BUILTIN_MODEL
+import org.futo.voiceinput.shared.types.getLanguageFromWhisperString
 import org.futo.voiceinput.shared.types.ModelFileFile
 import org.futo.voiceinput.shared.types.ModelLoader
 import java.io.BufferedReader
@@ -525,9 +526,9 @@ fun determineFileKind(inputStream: InputStream): FileKindAndInfo {
 }
 
 object ResourceHelper {
-    val BuiltInVoiceInputFallbacks = mapOf(
-        "en" to BUILTIN_ENGLISH_MODEL
-    )
+    /** The voice model that comes with the app, or null for a language it does not know. */
+    fun builtInVoiceModel(locale: Locale): ModelLoader? =
+        BUILTIN_MODEL.takeIf { getLanguageFromWhisperString(locale.language) != null }
 
     fun findKeyForLocaleAndKind(context: Context, locale: Locale, kind: FileKind): String? {
         val keysToTry = listOf(
@@ -560,7 +561,7 @@ object ResourceHelper {
 
     fun tryFindingVoiceInputModelForLocale(context: Context, locale: Locale): ModelLoader? {
         val file = runBlocking { findFileForKind(context, locale, FileKind.VoiceInput) }
-            ?: return BuiltInVoiceInputFallbacks[locale.language]
+            ?: return builtInVoiceModel(locale)
 
         return ModelFileFile(R.string.settings_external_model_name, file)
     }

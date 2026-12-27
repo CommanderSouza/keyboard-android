@@ -32,31 +32,12 @@ import org.futo.voiceinput.shared.whisper.ModelManager
 import org.futo.voiceinput.shared.whisper.MultiModelRunConfiguration
 
 data class RecognizerViewSettings(
-    val shouldShowVerboseFeedback: Boolean,
     val shouldShowInlinePartialResult: Boolean,
     val shouldAnimateBubble: Boolean,
 
     val modelRunConfiguration: MultiModelRunConfiguration,
     val decodingConfiguration: DecodingConfiguration,
     val recordingConfiguration: RecordingSettings
-)
-
-private val VerboseAnnotations = hashMapOf(
-    InferenceState.ExtractingMel to R.string.extracting_features,
-    InferenceState.LoadingModel to R.string.loading_model,
-    InferenceState.Encoding to R.string.processing,
-    InferenceState.DecodingLanguage to R.string.decoding,
-    InferenceState.SwitchingModel to R.string.switching_model,
-    InferenceState.DecodingStarted to R.string.decoding
-)
-
-private val DefaultAnnotations = hashMapOf(
-    InferenceState.ExtractingMel to R.string.processing,
-    InferenceState.LoadingModel to R.string.processing,
-    InferenceState.Encoding to R.string.processing,
-    InferenceState.DecodingLanguage to R.string.processing,
-    InferenceState.SwitchingModel to R.string.switching_model,
-    InferenceState.DecodingStarted to R.string.processing
 )
 
 interface RecognizerViewListener {
@@ -88,7 +69,6 @@ class RecognizerView(
         LoadingCircle, PartialDecodingResult, InnerRecognize, PermissionError, ModelError
     }
 
-    private val loadingCircleText = mutableStateOf("")
     private val partialDecodingText = mutableStateOf("")
     private val currentViewState = mutableStateOf(CurrentView.LoadingCircle)
 
@@ -104,9 +84,7 @@ class RecognizerView(
     fun Content() {
         when (currentViewState.value) {
             CurrentView.LoadingCircle -> {
-                Column {
-                    RecognizeLoadingCircle(text = loadingCircleText.value)
-                }
+                RecognizeLoadingCircle()
             }
 
             CurrentView.PartialDecodingResult -> {
@@ -187,19 +165,10 @@ class RecognizerView(
 
 
         override fun decodingStatus(status: InferenceState) {
-            val text = context.getString(
-                when (settings.shouldShowVerboseFeedback) {
-                    true -> VerboseAnnotations[status]!!
-                    false -> DefaultAnnotations[status]!!
-                }
-            )
-
-            loadingCircleText.value = text
             currentViewState.value = CurrentView.LoadingCircle
         }
 
         override fun loading() {
-            loadingCircleText.value = context.getString(R.string.initializing)
             currentViewState.value = CurrentView.LoadingCircle
         }
 
@@ -232,7 +201,6 @@ class RecognizerView(
         }
 
         override fun processing() {
-            loadingCircleText.value = context.getString(R.string.processing)
             currentViewState.value = CurrentView.LoadingCircle
         }
     }

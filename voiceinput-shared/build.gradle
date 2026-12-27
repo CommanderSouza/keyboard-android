@@ -97,9 +97,34 @@ android {
     buildFeatures {
         compose true
         viewBinding true
-        mlModelBinding true
     }
 }
+
+// FUTO's multilingual voice model (Apache-2.0), too large for git: fetched once and checked.
+def voiceModel = file('src/main/assets/voice/multilingual_74.bin')
+def voiceModelUrl = 'https://keyboard.futo.org/voice-input-multilingual-74.bin'
+def voiceModelSha256 = 'e44f352c9aa2c3609dece20c733c4ad4a75c28cd9ab07d005383df55fa96efc4'
+
+tasks.register('fetchVoiceModel') {
+    outputs.file(voiceModel)
+    onlyIf { !voiceModel.exists() }
+    doLast {
+        voiceModel.parentFile.mkdirs()
+        def part = new File(voiceModel.path + '.part')
+        new URL(voiceModelUrl).withInputStream { input -> part.withOutputStream { it << input } }
+
+        def digest = java.security.MessageDigest.getInstance('SHA-256')
+        part.eachByte(1 << 16) { bytes, count -> digest.update(bytes, 0, count) }
+        def sum = digest.digest().encodeHex().toString()
+        if (sum != voiceModelSha256) {
+            part.delete()
+            throw new GradleException("The voice model has the wrong checksum: $sum")
+        }
+        part.renameTo(voiceModel)
+    }
+}
+
+preBuild.dependsOn('fetchVoiceModel')
 
 dependencies {
     implementation 'androidx.core:core-ktx:1.19.1'
