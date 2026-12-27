@@ -28,6 +28,7 @@ Export the settings there, and open the file with this app: it reads FUTO's back
 ```sh
 git clone --recurse-submodules https://github.com/CommanderSouza/keyboard-android.git
 cd keyboard-android
+mise exec -- git -C java/assets/futo-swipe lfs pull --include='*.pte'   # the swipe models
 mise exec -- ./gradlew assembleStableDebug
 ```
 

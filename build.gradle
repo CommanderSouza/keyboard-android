@@ -421,3 +421,16 @@ dependencies {
 
 project.logger.lifecycle("versionCode = ${android.defaultConfig.versionCode}")
 project.logger.lifecycle("versionName = ${android.defaultConfig.versionName}")
+
+// Without Git LFS a clone holds small text pointers instead of the swipe models, and the first swipe crashes the keyboard.
+tasks.register('checkSwipeModels') {
+    def models = fileTree('java/assets/futo-swipe') { include '**/*.pte' }
+    inputs.files(models)
+    doLast {
+        def pointers = models.findAll { it.length() < 1024 }
+        if (models.isEmpty() || pointers) {
+            throw new GradleException("The swipe models are missing. Run: git -C java/assets/futo-swipe lfs pull --include='*.pte'")
+        }
+    }
+}
+preBuild.dependsOn('checkSwipeModels')
